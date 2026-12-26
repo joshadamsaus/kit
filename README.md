@@ -4,7 +4,7 @@ work kit of shared code and documentation used across various consumer projects
 
 ## Changesets
 
-Instructions for publishing new package versions with changesets.
+Instructions for publishing new package versions with changesets. See detailed instructions [here](https://changesets.dev/guide/versioning-and-publishing)
 
 - Update code
 
@@ -37,8 +37,7 @@ pnpm release
 - Push commits also with tags
 
 ```bash
-git push # commits
-git push --tags # tags
+git push --follow-tags
 ```
 
 See commit associated to tag

@@ -8,6 +8,7 @@ import { CodeBlockWithHeader } from "../../components/code-block";
 export type MarkdownVariant = "prose" | "chat";
 
 type MarkdownElement =
+  | "a"
   | "h1"
   | "h2"
   | "h3"
@@ -27,9 +28,13 @@ type MarkdownElement =
   | "tr"
   | "td";
 
+// Tailwind classes for each element.
+export type MarkdownStyles = Record<MarkdownElement, string>;
+
 // The only thing the variants change is styling; behaviour lives once, in createMarkdownComponents.
 const markdownStyles = {
   chat: {
+    a: "text-blue-500 hover:underline",
     h1: "font-bold my-2",
     h2: "font-semibold my-2",
     h3: "font-semibold my-2",
@@ -52,6 +57,7 @@ const markdownStyles = {
     td: "px-4 py-3",
   },
   prose: {
+    a: "text-blue-500 hover:underline",
     h1: "text-3xl leading-[1.3] font-bold first:mt-0",
     h2: "mt-8 text-[1.25em] font-bold leading-[1.4]",
     h3: "mt-6 text-[1.125em] font-bold leading-[1.45]",
@@ -71,11 +77,14 @@ const markdownStyles = {
     tr: "border-b hover:bg-muted/50 transition-colors",
     td: "px-2 py-3 align-middle",
   },
-} satisfies Record<MarkdownVariant, Record<MarkdownElement, string>>;
+} satisfies Record<MarkdownVariant, MarkdownStyles>;
 
 export interface MarkdownComponentsOptions {
   // Styling only; defaults to "prose".
   variant?: MarkdownVariant;
+  // Replaces the variant's classes for the elements given, for an app's own look.
+  // Define it outside the component, or every render remounts the markdown.
+  styles?: Partial<MarkdownStyles>;
   // "dark" or "light"; each app passes its own resolved theme.
   codeBlockTheme?: string;
   // Replaces the browser's link navigation, e.g. the desktop app opens links in the system browser.
@@ -110,10 +119,14 @@ function BreakWords({ children }: { children: React.ReactNode }) {
 // and the website's MDX content (spread into mdx-components.tsx).
 export function createMarkdownComponents({
   variant = "prose",
+  styles: customStyles,
   codeBlockTheme,
   onClickLink,
 }: MarkdownComponentsOptions = {}): Components {
-  const styles = markdownStyles[variant];
+  const styles: MarkdownStyles = {
+    ...markdownStyles[variant],
+    ...customStyles,
+  };
 
   return {
     h1: ({ node: _node, children, ...props }) => {
@@ -199,7 +212,7 @@ export function createMarkdownComponents({
 
       return (
         <a
-          className="text-blue-500 hover:underline"
+          className={styles.a}
           {...(isExternal
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}

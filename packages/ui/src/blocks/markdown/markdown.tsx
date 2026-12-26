@@ -32,6 +32,7 @@ interface MarkdownBlockProps extends MarkdownComponentsOptions {
 function MarkdownBlock({
   content,
   variant,
+  styles,
   codeBlockTheme,
   onClickLink,
 }: MarkdownBlockProps) {
@@ -39,8 +40,14 @@ function MarkdownBlock({
   // render remounts every node instead of updating it, discarding CodeBlock's throttle
   // and the per-line memo below it on every streamed token.
   const components = useMemo<Components>(
-    () => createMarkdownComponents({ variant, codeBlockTheme, onClickLink }),
-    [variant, codeBlockTheme, onClickLink],
+    () =>
+      createMarkdownComponents({
+        variant,
+        styles,
+        codeBlockTheme,
+        onClickLink,
+      }),
+    [variant, styles, codeBlockTheme, onClickLink],
   );
 
   return (
@@ -57,6 +64,7 @@ function MarkdownBlock({
 const MemoizedMarkdownBlock = memo(MarkdownBlock, (prev, next) => {
   if (prev.content !== next.content) return false;
   if (prev.variant !== next.variant) return false;
+  if (prev.styles !== next.styles) return false;
   if (prev.codeBlockTheme !== next.codeBlockTheme) return false;
   if (prev.onClickLink !== next.onClickLink) return false;
   return true;
@@ -71,7 +79,14 @@ export interface MarkdownProps extends MarkdownBlockProps {
 // Memoising each block is what keeps streaming cheap, and costs nothing for static content.
 // onClickLink is a function, so server components can't pass it.
 export const Markdown = memo(
-  ({ content, id, variant, codeBlockTheme, onClickLink }: MarkdownProps) => {
+  ({
+    content,
+    id,
+    variant,
+    styles,
+    codeBlockTheme,
+    onClickLink,
+  }: MarkdownProps) => {
     const blocks = useMemo(() => splitMarkdownIntoBlocks(content), [content]);
 
     return blocks.map((block, index) => (
@@ -79,6 +94,7 @@ export const Markdown = memo(
         content={block}
         key={`${id}-block_${index}`}
         variant={variant}
+        styles={styles}
         codeBlockTheme={codeBlockTheme}
         onClickLink={onClickLink}
       />
