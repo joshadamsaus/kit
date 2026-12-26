@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@joshadamsaus/typescript-config": "workspace:*",
-    "@repo/vitest-config": "workspace:*",
+    "@joshadamsaus/vitest-config": "workspace:*",
     "@types/node": "26.4.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
