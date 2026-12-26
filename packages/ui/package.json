@@ -5,7 +5,6 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "clean": "rimraf node_modules dist .turbo",
     "test": "vitest run",
@@ -29,16 +28,14 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
+    "@joshadamsaus/typescript-config": "workspace:*",
     "@repo/vitest-config": "workspace:*",
     "@types/node": "26.4.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "eslint": "10.9.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "typescript": "7.1.2",
+    "typescript": "^5.7.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"
   },
