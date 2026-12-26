@@ -1,6 +1,6 @@
 import { CopyIcon } from "lucide-react";
 import { HoverButton } from "./hover-button";
-import { cn } from "@repo/ui/lib/utils";
+import { cn } from "@joshadamsaus/ui/lib/utils";
 
 interface CodeCopyButtonProps extends React.HTMLAttributes<HTMLButtonElement> {
   str: string;

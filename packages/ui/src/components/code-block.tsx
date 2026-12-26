@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@repo/ui/lib/utils";
+import { cn } from "@joshadamsaus/ui/lib/utils";
 import {
   Highlight,
   LineInputProps,
