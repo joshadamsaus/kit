@@ -19,7 +19,7 @@ import {
   toPlainMarkdown,
 } from "./domain/content-views";
 import { href, kindIndexes, pages } from "./domain/site-routes";
-import { ContentBody } from "./content-body";
+import { ContentBody } from "./presentation/content-body";
 import { CopyMenu } from "./copy-menu";
 import { authorOf } from "./authors";
 
