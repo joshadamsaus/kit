@@ -19,10 +19,9 @@ import {
   toPlainMarkdown,
 } from "./domain/content-views";
 import { href, kindIndexes, pages } from "./domain/site-routes";
-import { ContentBody } from "./presentation/content-body";
 import { CopyMenu } from "./presentation/copy-menu";
 import { authorOf } from "./authors";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 
 const linkIcons = {
   x: FaXTwitter,
@@ -74,9 +73,11 @@ type LinkComponent = ElementType<
 // with dates, reading time, the copy menu and the table of contents.
 export function ContentArticleLayout({
   document,
+  body,
   linkComponent: Link = "a",
 }: {
   document: ContentDocument;
+  body: ReactNode;
   linkComponent?: LinkComponent;
 }) {
   const { meta } = document;
@@ -132,7 +133,7 @@ export function ContentArticleLayout({
 
       <div className="flex flex-col gap-6 pt-6 lg:flex-row">
         <article className="min-w-0 max-w-3xl lg:flex-1">
-          <ContentBody document={document} />
+          {body}
         </article>
         <aside className="order-first lg:order-none lg:ml-auto lg:w-60 lg:shrink-0">
           <div className="flex flex-col gap-6 text-sm lg:sticky lg:top-24">

@@ -1,4 +1,3 @@
-import path from "node:path";
 import { useContentRepository } from "../data/content.repository";
 import { type ContentVisibility, useContentService } from "./content.service";
 
@@ -13,10 +12,8 @@ export function visibilityFor(env: {
     : "published";
 }
 
-const visibility = visibilityFor(process.env);
-
-const repository = useContentRepository({
-  contentRoot: path.join(process.cwd(), "src/content"),
-});
-
-export const contentService = useContentService({ repository, visibility });
+export function createContentService({ contentRoot }: { contentRoot: string }) {
+  const visibility = visibilityFor(process.env);
+  const repository = useContentRepository({ contentRoot });
+  return useContentService({ repository, visibility });
+}
