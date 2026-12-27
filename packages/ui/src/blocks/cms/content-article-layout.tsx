@@ -79,12 +79,14 @@ type LinkComponent = ElementType<
 export function ContentArticleLayout({
   document,
   body,
+  displayHeader = true,
   breadcrumbs,
   actions,
   linkComponent: Link = "a",
 }: {
   document: ContentDocument;
   body: ReactNode;
+  displayHeader?: boolean;
   // Links before the page's title. Defaults to Home, then the index page of the document's kind.
   breadcrumbs?: { label: string; href: string }[];
   // Extra buttons above the copy menu, e.g. a PDF download.
@@ -92,64 +94,73 @@ export function ContentArticleLayout({
   linkComponent?: LinkComponent;
 }) {
   const { meta } = document;
-  const parents = breadcrumbs ?? [
+  const crumbs = breadcrumbs ?? [
     { label: "Home", href: pages.home },
     {
       label: kindIndexes[document.kind].label,
       href: href.index(document.entity, document.kind),
     },
+    { label: meta.title, href: "" },
   ];
   const authors = meta.authors.map(authorOf);
   const toc = tableOfContents(document);
   const eyebrow = eyebrowOf(document);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-8 py-16">
-      <Breadcrumb>
-        <BreadcrumbList>
-          {parents.map((parent) => (
-            <Fragment key={parent.href}>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href={parent.href}>{parent.label}</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-            </Fragment>
-          ))}
-          <BreadcrumbItem>
-            <BreadcrumbPage>{meta.title}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+    <div className="mx-auto w-full max-w-6xl px-8 py-12">
+      {crumbs && crumbs.length !== 0 && (
+        <Breadcrumb>
+          <BreadcrumbList>
+            {crumbs.map((parent, idx) => {
+              if (idx === crumbs.length - 1) {
+                return (
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>{meta.title}</BreadcrumbPage>
+                  </BreadcrumbItem>
+                );
+              }
+              return (
+                <Fragment key={parent.href}>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link href={parent.href}>{parent.label}</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                </Fragment>
+              );
+            })}
+          </BreadcrumbList>
+        </Breadcrumb>
+      )}
 
-      <header className="max-w-3xl pt-6">
-        {eyebrow && <p className="pb-2 text-sm text-[#00a3ff]">{eyebrow}</p>}
-        <TitleText>{meta.title}</TitleText>
-        <Spacer size={12} />
-        <SubTitleText>{meta.description}</SubTitleText>
-        <div className="flex items-center gap-3 pt-6 text-sm">
-          <AvatarGroup
-            people={authors}
-            className="*:data-[slot=avatar]:size-8"
-          />
-          <div className="flex flex-col">
-            {authors.map((author) => (
-              <span key={author.name}>
-                <span className="font-medium">{author.name}</span>
-                <AuthorLinks author={author} />
-              </span>
-            ))}
+      {displayHeader && (
+        <header className="max-w-3xl pt-6">
+          {eyebrow && <p className="pb-2 text-sm text-[#00a3ff]">{eyebrow}</p>}
+          <TitleText>{meta.title}</TitleText>
+          <Spacer size={12} />
+          <SubTitleText>{meta.description}</SubTitleText>
+          <div className="flex items-center gap-3 py-6 text-sm">
+            <AvatarGroup
+              people={authors}
+              className="*:data-[slot=avatar]:size-8"
+            />
+            <div className="flex flex-col">
+              {authors.map((author) => (
+                <span key={author.name}>
+                  <span className="font-medium">{author.name}</span>
+                  <AuthorLinks author={author} />
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
-      <div className="flex flex-col gap-6 pt-6 lg:flex-row">
-        <article className="min-w-0 max-w-3xl lg:flex-1">
-          {body}
-        </article>
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <article className="min-w-0 max-w-3xl lg:flex-1">{body}</article>
         <aside className="order-first lg:order-none lg:ml-auto lg:w-60 lg:shrink-0">
-          <div className="flex flex-col gap-6 text-sm lg:sticky lg:top-24">
+          <div className="flex flex-col gap-6 text-sm lg:sticky lg:top-12">
             <dl className="flex flex-row gap-6 lg:gap-3 lg:flex-col">
               <div>
                 <dt className="text-muted-foreground">
@@ -176,7 +187,7 @@ export function ContentArticleLayout({
                 <dd>{readingMinutes(document)} min read</dd>
               </div>
             </dl>
-            <div className="flex flex-col items-start gap-2">
+            <div className="flex lg:flex-col items-start gap-6 lg:gap-3">
               {actions}
               <CopyMenu
                 markdown={toPlainMarkdown(document)}
