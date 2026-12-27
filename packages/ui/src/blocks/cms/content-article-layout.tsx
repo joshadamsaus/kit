@@ -21,7 +21,12 @@ import {
 import { href, kindIndexes, pages } from "./domain/site-routes";
 import { CopyMenu } from "./presentation/copy-menu";
 import { authorOf } from "./authors";
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import {
+  Fragment,
+  type ComponentPropsWithoutRef,
+  type ElementType,
+  type ReactNode,
+} from "react";
 
 const linkIcons = {
   x: FaXTwitter,
@@ -74,14 +79,26 @@ type LinkComponent = ElementType<
 export function ContentArticleLayout({
   document,
   body,
+  breadcrumbs,
+  actions,
   linkComponent: Link = "a",
 }: {
   document: ContentDocument;
   body: ReactNode;
+  // Links before the page's title. Defaults to Home, then the index page of the document's kind.
+  breadcrumbs?: { label: string; href: string }[];
+  // Extra buttons above the copy menu, e.g. a PDF download.
+  actions?: ReactNode;
   linkComponent?: LinkComponent;
 }) {
   const { meta } = document;
-  const index = kindIndexes[document.kind];
+  const parents = breadcrumbs ?? [
+    { label: "Home", href: pages.home },
+    {
+      label: kindIndexes[document.kind].label,
+      href: href.index(document.entity, document.kind),
+    },
+  ];
   const authors = meta.authors.map(authorOf);
   const toc = tableOfContents(document);
   const eyebrow = eyebrowOf(document);
@@ -90,20 +107,16 @@ export function ContentArticleLayout({
     <div className="mx-auto w-full max-w-6xl px-8 py-16">
       <Breadcrumb>
         <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href={pages.home}>Home</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href={href.index(document.entity, document.kind)}>
-                {index.label}
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
+          {parents.map((parent) => (
+            <Fragment key={parent.href}>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href={parent.href}>{parent.label}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+            </Fragment>
+          ))}
           <BreadcrumbItem>
             <BreadcrumbPage>{meta.title}</BreadcrumbPage>
           </BreadcrumbItem>
@@ -163,11 +176,14 @@ export function ContentArticleLayout({
                 <dd>{readingMinutes(document)} min read</dd>
               </div>
             </dl>
-            <CopyMenu
-              markdown={toPlainMarkdown(document)}
-              markdownUrl={href.markdown(document)}
-              fileName={`${document.slug}.md`}
-            />
+            <div className="flex flex-col items-start gap-2">
+              {actions}
+              <CopyMenu
+                markdown={toPlainMarkdown(document)}
+                markdownUrl={href.markdown(document)}
+                fileName={`${document.slug}.md`}
+              />
+            </div>
             {toc.length > 0 && (
               <nav aria-label="On this page" className="hidden lg:block">
                 <p className="pb-2 font-medium">On this page</p>
