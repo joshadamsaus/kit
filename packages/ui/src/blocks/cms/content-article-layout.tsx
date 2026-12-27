@@ -11,14 +11,13 @@ import {
   BreadcrumbSeparator,
 } from "@joshadamsaus/ui/components/ui/breadcrumb";
 import { Globe } from "lucide-react";
-import Link from "next/link";
 import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 import {
   formatDate,
   readingMinutes,
   tableOfContents,
   toPlainMarkdown,
-} from "../domain/content-views";
+} from "./domain/content-views";
 import { href, kindIndexes, pages } from "../domain/site-routes";
 import { ContentBody } from "./content-body";
 import { CopyMenu } from "./copy-menu";
