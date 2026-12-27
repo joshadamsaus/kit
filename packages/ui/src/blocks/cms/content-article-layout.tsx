@@ -20,8 +20,9 @@ import {
 } from "./domain/content-views";
 import { href, kindIndexes, pages } from "./domain/site-routes";
 import { ContentBody } from "./presentation/content-body";
-import { CopyMenu } from "./copy-menu";
+import { CopyMenu } from "./presentation/copy-menu";
 import { authorOf } from "./authors";
+import type { ComponentPropsWithoutRef, ElementType } from "react";
 
 const linkIcons = {
   x: FaXTwitter,
@@ -65,12 +66,18 @@ function AuthorLinks({ author }: { author: Author }) {
   );
 }
 
+type LinkComponent = ElementType<
+  ComponentPropsWithoutRef<"a"> & { href: string }
+>;
+
 // Every entry page: breadcrumb, title, authors, the body, and a sticky sidebar
 // with dates, reading time, the copy menu and the table of contents.
 export function ContentArticleLayout({
   document,
+  linkComponent: Link = "a",
 }: {
   document: ContentDocument;
+  linkComponent?: LinkComponent;
 }) {
   const { meta } = document;
   const index = kindIndexes[document.kind];
