@@ -1,5 +1,5 @@
 import type { MDXContent } from "mdx/types";
-import type { ContentDocument } from "@repo/types";
+import type { ContentDocument } from "@joshadamsaus/types";
 import { dirOf } from "../domain/content.repository";
 
 // The page header already renders the title as the page's only h1, so a body
