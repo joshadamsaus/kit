@@ -20,11 +20,11 @@
   "license": "MIT",
   "description": "",
   "dependencies": {
-    "@repo/typescript-config": "workspace:*",
+    "@joshadamsaus/typescript-config": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@repo/vitest-config": "workspace:*",
+    "@joshadamsaus/vitest-config": "workspace:*",
     "@types/node": "^24.13.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"

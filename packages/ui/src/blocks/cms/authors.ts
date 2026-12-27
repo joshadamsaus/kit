@@ -1,4 +1,4 @@
-import type { Author } from "@repo/types";
+import type { Author } from "@joshadamasaus/types";
 
 // Ids referenced by the `authors` frontmatter field. Bylines show initials, so no
 // photos are needed.
