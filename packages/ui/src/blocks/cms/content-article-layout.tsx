@@ -1,5 +1,4 @@
-import { authorOf } from "@/content/authors";
-import type { Author, ContentDocument } from "@repo/types";
+import type { Author, ContentDocument } from "@joshadamsaus/types";
 import { AvatarGroup } from "@repo/ui/components/avatar-group";
 import { Spacer } from "@repo/ui/components/spacer";
 import { SubTitleText, TitleText } from "@repo/ui/components/text";
@@ -23,6 +22,7 @@ import {
 import { href, kindIndexes, pages } from "../domain/site-routes";
 import { ContentBody } from "./content-body";
 import { CopyMenu } from "./copy-menu";
+import { authorOf } from "./authors";
 
 const linkIcons = {
   x: FaXTwitter,

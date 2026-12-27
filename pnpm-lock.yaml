@@ -97,6 +97,9 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
     devDependencies:
+      '@joshadamsaus/types':
+        specifier: workspace:*
+        version: link:../types
       '@joshadamsaus/typescript-config':
         specifier: workspace:*
         version: link:../../tooling/typescript-config

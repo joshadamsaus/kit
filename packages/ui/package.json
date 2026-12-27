@@ -34,6 +34,7 @@
   "devDependencies": {
     "@joshadamsaus/typescript-config": "workspace:*",
     "@joshadamsaus/vitest-config": "workspace:*",
+    "@joshadamsaus/types": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "@types/node": "26.4.1",
     "@types/react": "^19.2.18",
