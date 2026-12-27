@@ -187,7 +187,7 @@ export function ContentArticleLayout({
                 <dd>{readingMinutes(document)} min read</dd>
               </div>
             </dl>
-            <div className="flex lg:flex-col items-start gap-6 lg:gap-3">
+            <div className="flex flex-wrap lg:flex-col items-start gap-6 lg:gap-3">
               {actions}
               <CopyMenu
                 markdown={toPlainMarkdown(document)}
