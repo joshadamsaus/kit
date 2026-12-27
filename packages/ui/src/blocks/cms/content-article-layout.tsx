@@ -1,7 +1,7 @@
 import type { Author, ContentDocument } from "@joshadamsaus/types";
-import { AvatarGroup } from "@repo/ui/components/avatar-group";
-import { Spacer } from "@repo/ui/components/spacer";
-import { SubTitleText, TitleText } from "@repo/ui/components/text";
+import { AvatarGroup } from "@joshadamsaus/ui/components/avatar-group";
+import { Spacer } from "@joshadamsaus/ui/components/spacer";
+import { SubTitleText, TitleText } from "@joshadamsaus/ui/components/text";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,7 +9,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@repo/ui/components/ui/breadcrumb";
+} from "@joshadamsaus/ui/components/ui/breadcrumb";
 import { Globe } from "lucide-react";
 import Link from "next/link";
 import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
