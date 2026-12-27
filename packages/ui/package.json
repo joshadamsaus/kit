@@ -53,7 +53,10 @@
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
-    "./blocks/*": "./src/blocks/*.tsx",
+    "./blocks/*": [
+      "./src/blocks/*.tsx",
+      "./src/blocks/*.ts"
+    ],
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
