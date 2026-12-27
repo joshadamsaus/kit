@@ -8,9 +8,9 @@ import {
   contentDocumentSchema,
   contentEntities,
   contentFileExtensions,
-} from "@repo/types";
+} from "@joshadamsaus/types";
 import matter from "gray-matter";
-import { kindsOf } from "./site-routes";
+import { kindsOf } from "../domain/site-routes";
 
 const CONTENT_FILE = /\.(md|mdx)$/;
 

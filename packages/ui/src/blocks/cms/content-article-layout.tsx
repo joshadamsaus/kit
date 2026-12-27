@@ -18,7 +18,7 @@ import {
   tableOfContents,
   toPlainMarkdown,
 } from "./domain/content-views";
-import { href, kindIndexes, pages } from "../domain/site-routes";
+import { href, kindIndexes, pages } from "./domain/site-routes";
 import { ContentBody } from "./content-body";
 import { CopyMenu } from "./copy-menu";
 import { authorOf } from "./authors";
