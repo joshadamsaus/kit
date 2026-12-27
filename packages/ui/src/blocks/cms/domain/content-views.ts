@@ -5,7 +5,6 @@ import {
   contentSummarySchema,
 } from "@joshadamsaus/types";
 import GithubSlugger from "github-slugger";
-import type { Metadata } from "next";
 import { entityNames, href } from "./site-routes";
 
 // Views (projections) of a content document: page metadata, display dates,
@@ -149,6 +148,25 @@ function titleOf(title: string, entity: ContentEntity): string {
     : `${title} · ${entityNames[entity]} · Qyrotec`;
 }
 
+// The subset of Next's Metadata that this file produces.
+export type PageMetadata = {
+  title?: string;
+  description?: string;
+  alternates?: {
+    canonical: string;
+    types?: Record<string, string>;
+  };
+  openGraph?: {
+    siteName: string;
+    url: string;
+    title: string;
+    description: string;
+  } & (
+    | { type: "website" }
+    | { type: "article"; publishedTime: string; modifiedTime: string }
+  );
+};
+
 // Title, description, canonical URL and Open Graph for any page. A page's
 // openGraph replaces the root layout's, so it repeats the site-wide fields.
 export function pageMetadata({
@@ -159,7 +177,7 @@ export function pageMetadata({
   title: string;
   description: string;
   path: string;
-}): Metadata {
+}): PageMetadata {
   return {
     title,
     description,
@@ -175,7 +193,7 @@ export function pageMetadata({
 }
 
 // Title, description, canonical URL and markdown alternate for a content entry page.
-export function contentMetadata(document: ContentDocument | null): Metadata {
+export function contentMetadata(document: ContentDocument | null): PageMetadata {
   if (!document) return {};
 
   const { meta } = document;
