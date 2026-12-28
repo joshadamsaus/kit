@@ -3,7 +3,7 @@ import {
   type ContentEntity,
   type ContentSummary,
   contentSummarySchema,
-} from "@joshadamsaus/types";
+} from "../data/content-document";
 import GithubSlugger from "github-slugger";
 import { entityNames, href } from "./site-routes";
 
@@ -193,7 +193,9 @@ export function pageMetadata({
 }
 
 // Title, description, canonical URL and markdown alternate for a content entry page.
-export function contentMetadata(document: ContentDocument | null): PageMetadata {
+export function contentMetadata(
+  document: ContentDocument | null,
+): PageMetadata {
   if (!document) return {};
 
   const { meta } = document;

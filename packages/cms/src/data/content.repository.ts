@@ -8,7 +8,7 @@ import {
   contentDocumentSchema,
   contentEntities,
   contentFileExtensions,
-} from "@joshadamsaus/types";
+} from "../data/content-document";
 import matter from "gray-matter";
 import { kindsOf } from "../domain/site-routes";
 

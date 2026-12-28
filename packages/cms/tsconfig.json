@@ -1,11 +1,11 @@
 {
-  "extends": "@joshadamsaus/typescript-config/base.json",
+  "extends": "@joshadamsaus/typescript-config/react-library.json",
   "compilerOptions": {
-    "lib": ["ES2015", "DOM"],
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "types": ["node"]
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "outDir": "dist",
+    "strictNullChecks": true,
   },
   "include": ["src"],
-  "exclude": ["node_modules", "src/**/*.test.ts"]
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
 }

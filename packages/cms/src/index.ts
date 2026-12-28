@@ -1,1 +1,1 @@
-export * from "./content-document.js";
+export * from "./data/content-document.js";

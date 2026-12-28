@@ -25,6 +25,8 @@
     "@joshadamsaus/typescript-config": "workspace:*",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
+    "lucide-react": "^0.577.0",
+    "react-icons": "^5.7.0",
     "zod": "^3.25.76"
   },
   "peerDependencies": {
@@ -33,6 +35,7 @@
   },
   "devDependencies": {
     "@joshadamsaus/typescript-config": "workspace:*",
+    "@joshadamsaus/ui": "workspace:*",
     "@joshadamsaus/vitest-config": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24.13.3",

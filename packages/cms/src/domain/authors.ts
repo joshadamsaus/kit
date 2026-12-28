@@ -1,4 +1,4 @@
-import type { Author } from "@joshadamsaus/types";
+import type { Author } from "../data/content-document";
 
 // Ids referenced by the `authors` frontmatter field. Bylines show initials, so no
 // photos are needed.

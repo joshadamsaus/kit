@@ -3,7 +3,7 @@ import type {
   ContentEntity,
   ContentKind,
   ContentRef,
-} from "@joshadamsaus/types";
+} from "../data/content-document";
 import type { ContentRepository } from "../data/content.repository";
 
 export class ContentNotFoundError extends Error {

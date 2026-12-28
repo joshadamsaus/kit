@@ -1,5 +1,9 @@
 import { SITE_URL } from "./site-config";
-import type { ContentEntity, ContentKind, ContentRef } from "@joshadamsaus/types";
+import type {
+  ContentEntity,
+  ContentKind,
+  ContentRef,
+} from "../data/content-document";
 
 // Kinds each entity publishes. A kind with no files yet still has an index page,
 // so menus never link to a 404. Company blog posts and every product's blog posts

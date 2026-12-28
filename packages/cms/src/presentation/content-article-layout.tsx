@@ -1,4 +1,4 @@
-import type { Author, ContentDocument } from "@joshadamsaus/types";
+import type { Author, ContentDocument } from "../data/content-document";
 import { AvatarGroup } from "@joshadamsaus/ui/components/avatar-group";
 import { Spacer } from "@joshadamsaus/ui/components/spacer";
 import { SubTitleText, TitleText } from "@joshadamsaus/ui/components/text";
@@ -20,7 +20,7 @@ import {
 } from "../domain/content-views";
 import { href, kindIndexes, pages } from "../domain/site-routes";
 import { CopyMenu } from "./copy-menu";
-import { authorOf } from "./authors";
+import { authorOf } from "../domain/authors";
 import {
   Fragment,
   type ComponentPropsWithoutRef,
