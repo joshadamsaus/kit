@@ -17,9 +17,9 @@ import {
   readingMinutes,
   tableOfContents,
   toPlainMarkdown,
-} from "./domain/content-views";
-import { href, kindIndexes, pages } from "./domain/site-routes";
-import { CopyMenu } from "./presentation/copy-menu";
+} from "../domain/content-views";
+import { href, kindIndexes, pages } from "../domain/site-routes";
+import { CopyMenu } from "./copy-menu";
 import { authorOf } from "./authors";
 import {
   Fragment,
