@@ -1,14 +1,12 @@
 import {
   type ContentDocument,
-  type ContentEntity,
   type ContentSummary,
   contentSummarySchema,
 } from "../data/content-document";
 import GithubSlugger from "github-slugger";
-import { entityNames, href } from "./site-routes";
 
-// Views (projections) of a content document: page metadata, display dates,
-// reading time, table of contents and the plain markdown copy.
+// Views (projections) of a content document: display dates, reading time,
+// table of contents and the plain markdown copy.
 
 const WORDS_PER_MINUTE = 230;
 const FENCE = /^\s*(```|~~~)/;
@@ -75,18 +73,27 @@ function inComponent(lines: string[]): boolean[] {
 
 // Heading text as it renders: inline markdown marks and links reduced to their text.
 function plainText(markdown: string): string {
-  return markdown
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[`*_~]/g, "")
-    .trim();
+  return (
+    markdown
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[`*~]/g, "")
+      // Strip markdown emphasis underscores (`_italic_`, `__bold__`), but keep
+      // underscores inside words such as `use_cache`.
+      // `(?<![\p{L}\p{N}])_+` matches underscores that do not follow a letter/number.
+      // `_+(?![\p{L}\p{N}])` matches underscores that do not precede a letter/number.
+      // `u` enables Unicode `\p{L}` / `\p{N}`;
+      // `g` replaces every match.
+      .replace(/(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, "")
+      .trim()
+  );
 }
 
-// Prose words only: code, JSX tags, imports and URLs don't count.
 // Bodies stay on the server, out of client bundles.
 export function toSummary(document: ContentDocument): ContentSummary {
   return contentSummarySchema.parse(document);
 }
 
+// Prose words only: code, JSX tags, imports and URLs don't count.
 export function readingMinutes({
   body,
 }: Pick<ContentDocument, "body">): number {
@@ -140,83 +147,4 @@ export function formatDate(iso: string): string {
     year: "numeric",
     timeZone: "UTC",
   });
-}
-
-function titleOf(title: string, entity: ContentEntity): string {
-  return entity === "company"
-    ? `${title} · Qyrotec`
-    : `${title} · ${entityNames[entity]} · Qyrotec`;
-}
-
-// The subset of Next's Metadata that this file produces.
-export type PageMetadata = {
-  title?: string;
-  description?: string;
-  alternates?: {
-    canonical: string;
-    types?: Record<string, string>;
-  };
-  openGraph?: {
-    siteName: string;
-    url: string;
-    title: string;
-    description: string;
-  } & (
-    | { type: "website" }
-    | { type: "article"; publishedTime: string; modifiedTime: string }
-  );
-};
-
-// Title, description, canonical URL and Open Graph for any page. A page's
-// openGraph replaces the root layout's, so it repeats the site-wide fields.
-export function pageMetadata({
-  title,
-  description,
-  path,
-}: {
-  title: string;
-  description: string;
-  path: string;
-}): PageMetadata {
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      siteName: "Qyrotec",
-      url: path,
-      title,
-      description,
-    },
-  };
-}
-
-// Title, description, canonical URL and markdown alternate for a content entry page.
-export function contentMetadata(
-  document: ContentDocument | null,
-): PageMetadata {
-  if (!document) return {};
-
-  const { meta } = document;
-  const url = href.entry(document);
-
-  return {
-    title: titleOf(meta.title, document.entity),
-    description: meta.description,
-    alternates: {
-      canonical: url,
-      types: { "text/markdown": href.markdown(document) },
-    },
-    // Preview card when the URL is shared. `article` adds publish and update dates.
-    openGraph: {
-      type: "article",
-      siteName: "Qyrotec",
-      url,
-      title: meta.title,
-      description: meta.description,
-      publishedTime: meta.createdAt,
-      modifiedTime: meta.updatedAt,
-    },
-  };
 }
