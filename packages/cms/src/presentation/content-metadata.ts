@@ -21,14 +21,6 @@ export type PageMetadata = {
   );
 };
 
-// "pantha" is "Pantha", and "flight-plans" is "Flight Plans".
-function folderName(folder: string): string {
-  return folder
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
 export function createContentMetadata({
   site,
   collections,
@@ -36,15 +28,10 @@ export function createContentMetadata({
   site: { name: string };
   collections: CollectionsConfig;
 }) {
-  // The collection "blog" gives "Title · Blog · Site".
-  // A grouped one also shows the folder it's in, so ...
-  // "products/pantha/blog" gives "Title · Blog · Pantha · Site".
+  // "Title · Collection label · Site", e.g. "Hello world · Blog · Josh Adams".
   function pageTitle({ meta, collection }: ContentDocument): string {
     const label = collections[collection]?.label;
-    const group = collection.split("/").at(-2);
-    return [meta.title, label, group && folderName(group), site.name]
-      .filter(Boolean)
-      .join(" · ");
+    return [meta.title, label, site.name].filter(Boolean).join(" · ");
   }
 
   // Title, description, canonical URL and Open Graph for any page. A page's
