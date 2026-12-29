@@ -25,24 +25,31 @@ export function createContentRepository({
 }: {
   contentRoot: string;
 }) {
-  // blog/hello is the entry "hello" in the collection "blog"
-  // pantha/blog/hello is the entry "hello" in the collection "pantha/blog"
-  async function get({
-    collection,
-    slug,
-  }: ContentRef): Promise<ContentDocument> {
-    const md = `${contentRoot}/${collection}/${slug}.md`;
-    const mdx = `${contentRoot}/${collection}/${slug}.mdx`;
-    const isMdx = existsSync(mdx);
-    const raw = await readFile(isMdx ? mdx : md, "utf8");
+  // `file` is relative to contentRoot.
+  // blog/hello.md is the entry "hello" in the collection "blog"
+  // pantha/blog/hello.md is the entry "hello" in the collection "pantha/blog"
+  async function get(file: string): Promise<ContentDocument> {
+    const { dir, name, ext } = path.parse(file);
+    const raw = await readFile(`${contentRoot}/${file}`, "utf8");
     const { data, content } = matter(raw);
     return validate({
-      collection,
-      slug,
-      extension: isMdx ? "mdx" : "md",
+      collection: dir,
+      slug: name,
+      extension: ext.slice(1),
       meta: data,
       body: content,
     });
+  }
+
+  // A ref doesn't say whether the file is .md or .mdx.
+  async function getByRef({
+    collection,
+    slug,
+  }: ContentRef): Promise<ContentDocument> {
+    const md = `${collection}/${slug}.md`;
+    const mdx = `${collection}/${slug}.mdx`;
+    const isMdx = existsSync(`${contentRoot}/${mdx}`);
+    return get(isMdx ? mdx : md);
   }
 
   async function listByCollection({
@@ -54,7 +61,7 @@ export function createContentRepository({
     return Promise.all(
       files
         .filter((file) => CONTENT_FILE.test(file))
-        .map((file) => get({ collection, slug: path.parse(file).name })),
+        .map((file) => get(`${collection}/${file}`)),
     );
   }
 
@@ -62,14 +69,11 @@ export function createContentRepository({
   async function list(): Promise<ContentDocument[]> {
     const files = await readdir(contentRoot, { recursive: true });
     return Promise.all(
-      files
-        .filter((file) => CONTENT_FILE.test(file))
-        .map((file) => path.parse(file))
-        .map(({ dir, name }) => get({ collection: dir, slug: name })),
+      files.filter((file) => CONTENT_FILE.test(file)).map((file) => get(file)),
     );
   }
 
-  return { get, list, listByCollection };
+  return { get, getByRef, list, listByCollection };
 }
 
 export type ContentRepository = ReturnType<typeof createContentRepository>;
