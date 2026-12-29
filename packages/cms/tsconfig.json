@@ -5,7 +5,9 @@
     "moduleResolution": "Bundler",
     "outDir": "dist",
     "strictNullChecks": true,
+    // TypeScript 6 and later only load the global types listed here. Node's cover node:fs and process.
+    "types": ["node"]
   },
   "include": ["src"],
-  "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
+  "exclude": ["node_modules", "dist"]
 }

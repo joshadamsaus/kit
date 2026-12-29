@@ -35,22 +35,27 @@ export function dirOf({
     : path.posix.join("products", entity, kind);
 }
 
-async function attemptReadFile(file: any) {
+// ENOENT: the file or folder doesn't exist, so there's no content. Anything else is a real failure.
+function isMissing(err: unknown): boolean {
+  return (err as NodeJS.ErrnoException).code === "ENOENT";
+}
+
+async function attemptReadFile(file: string): Promise<string | null> {
   try {
     return await readFile(file, "utf8");
-  } catch (err: NodeJS.ErrnoException) {
-    if (err.code === "ENOENT") {
+  } catch (err) {
+    if (isMissing(err)) {
       return null;
     }
     throw err;
   }
 }
 
-async function attemptReadDirectory(dir: any) {
+async function attemptReadDirectory(dir: string): Promise<string[]> {
   try {
     return await readdir(dir);
-  } catch (err: NodeJS.ErrnoException) {
-    if (err.code === "ENOENT") {
+  } catch (err) {
+    if (isMissing(err)) {
       return [];
     }
     throw err;
@@ -71,7 +76,7 @@ export function createContentRepository({
         dirOf(ref),
         `${ref.slug}.${extension}`,
       );
-      const raw = attemptReadFile(file);
+      const raw = await attemptReadFile(file);
       if (raw === null) continue;
       const { data, content } = matter(raw);
       return validate({ ...ref, extension, meta: data, body: content });
