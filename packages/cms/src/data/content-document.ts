@@ -4,10 +4,14 @@ import { z } from "zod";
 // structure (entity/kind/slug), supported file types (.md, .mdx etc.)
 // and standardised frontmatter (metadata) for rendering a piece of static content.
 
-// Who the content is about. `company` lives in src/content/<kind>, each
-// product in src/content/products/<entity>/<kind>, mirroring the URLs.
-export const contentEntities = ["company", "pantha"] as const;
-export const contentEntitySchema = z.enum(contentEntities);
+// Letters or digits, then zero or more "-letters-or-digits". No empty or doubled hyphens.
+const kebabCaseSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase kebab-case");
+
+// Who the content is about: a key of the `entities` passed to createCms. `company` lives in
+// <contentRoot>/<kind>, each product in <contentRoot>/products/<entity>/<kind>, mirroring the URLs.
+export const contentEntitySchema = kebabCaseSchema;
 export type ContentEntity = z.infer<typeof contentEntitySchema>;
 
 // Kinds match their folder and URL segment, e.g. products/pantha/use-cases.
@@ -23,16 +27,13 @@ export const contentKindSchema = z.enum(contentKinds);
 export type ContentKind = z.infer<typeof contentKindSchema>;
 
 // `.md` for plain markdown, `.mdx` when an entry embeds components from
-// src/mdx-components.tsx.
+// the site's mdx-components.tsx.
 export const contentFileExtensions = ["md", "mdx"] as const;
 export const contentFileExtensionSchema = z.enum(contentFileExtensions);
 export type ContentFileExtension = z.infer<typeof contentFileExtensionSchema>;
 
-// Lowercase kebab-case, the file name without its extension.
-// Letters or digits, then zero or more "-letters-or-digits". No empty or doubled hyphens.
-export const contentSlugSchema = z
-  .string()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slugs are lowercase kebab-case");
+// The file name without its extension.
+export const contentSlugSchema = kebabCaseSchema;
 
 // YYYY-MM-DD. YAML parsers may turn unquoted dates into Date objects.
 const contentDateSchema = z.preprocess(
@@ -55,7 +56,7 @@ export const contentFrontmatterSchema = z.object({
   version: z.string().min(1),
   // Position in order-sorted sections (docs, skills). Lower comes first.
   order: z.number().int(),
-  // Ids from src/content/authors.ts, shown in bylines and cards.
+  // Keys of the `authors` passed to createCms, shown in bylines and cards.
   authors: z.array(z.string()).min(1),
   // Hidden from production builds; shown in local dev and preview deployments.
   draft: z.boolean(),
