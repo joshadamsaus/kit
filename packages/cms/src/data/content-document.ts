@@ -10,11 +10,11 @@ const kebabCaseSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase kebab-case");
 
 // Who the content is about: a key of the `entities` passed to createCms. `company` lives in
-// <contentRoot>/<kind>, each product in <contentRoot>/products/<entity>/<kind>, mirroring the URLs.
+// <contentRoot>/<kind>, each product in <contentRoot>/products/<entity>/<kind>.
 export const contentEntitySchema = kebabCaseSchema;
 export type ContentEntity = z.infer<typeof contentEntitySchema>;
 
-// Kinds match their folder and URL segment, e.g. products/pantha/use-cases.
+// Kinds match their folder, e.g. products/pantha/use-cases.
 export const contentKinds = [
   "blog",
   "changelog",

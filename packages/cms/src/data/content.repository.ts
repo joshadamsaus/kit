@@ -1,6 +1,5 @@
 import matter from "gray-matter";
 import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
 import type { EntitiesConfig } from "../config";
 import {
   type ContentDocument,
@@ -24,15 +23,12 @@ function validate(item: unknown): ContentDocument {
   return res.data;
 }
 
-// The folder layout mirrors the URL: <kind> for the company (/blog),
-// products/<entity>/<kind> for each product.
+// The folder layout: <kind> for the company, products/<entity>/<kind> for each product.
 export function dirOf({
   entity,
   kind,
 }: Pick<ContentRef, "entity" | "kind">): string {
-  return entity === "company"
-    ? kind
-    : path.posix.join("products", entity, kind);
+  return entity === "company" ? kind : `products/${entity}/${kind}`;
 }
 
 // ENOENT: the file or folder doesn't exist, so there's no content. Anything else is a real failure.
@@ -71,11 +67,7 @@ export function createContentRepository({
 }) {
   async function read(ref: ContentRef): Promise<ContentDocument | null> {
     for (const extension of contentFileExtensions) {
-      const file = path.join(
-        contentRoot,
-        dirOf(ref),
-        `${ref.slug}.${extension}`,
-      );
+      const file = `${contentRoot}/${dirOf(ref)}/${ref.slug}.${extension}`;
       const raw = await attemptReadFile(file);
       if (raw === null) continue;
       const { data, content } = matter(raw);
@@ -87,13 +79,15 @@ export function createContentRepository({
   // Refs come from URLs, so they're checked before being used in a file path.
   async function get(ref: ContentRef): Promise<ContentDocument | null> {
     const isValid = contentRefSchema.safeParse(ref).success;
-    const isPublished = entities[ref.entity]?.kinds.includes(ref.kind);
+    const isPublished =
+      Object.hasOwn(entities, ref.entity) &&
+      entities[ref.entity]?.kinds[ref.kind] !== undefined;
     return isValid && isPublished ? read(ref) : null;
   }
 
   async function listByKind(entity: ContentEntity, kind: ContentKind) {
     const files = await attemptReadDirectory(
-      path.join(contentRoot, dirOf({ entity, kind })),
+      `${contentRoot}/${dirOf({ entity, kind })}`,
     );
     const slugs = files
       .filter((file) => CONTENT_FILE.test(file))
