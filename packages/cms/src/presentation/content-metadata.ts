@@ -1,5 +1,6 @@
-import type { ContentHref, EntitiesConfig } from "../config";
-import type { ContentDocument, ContentEntity } from "../data/content-document";
+import type { CollectionsConfig } from "../data/collection-config";
+import type { ContentDocument } from "../data/content-document";
+import { contentPath } from "../domain/content-views";
 
 // The subset of Next's Metadata that this file produces.
 export type PageMetadata = {
@@ -20,19 +21,30 @@ export type PageMetadata = {
   );
 };
 
+// "pantha" is "Pantha", and "flight-plans" is "Flight Plans".
+function folderName(folder: string): string {
+  return folder
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function createContentMetadata({
   site,
-  entities,
-  href,
+  collections,
 }: {
   site: { name: string };
-  entities: EntitiesConfig;
-  href: ContentHref;
+  collections: CollectionsConfig;
 }) {
-  // "Title · Site", or "Title · Product · Site".
-  function titleOf(title: string, entity: ContentEntity): string {
-    const product = entity === "company" ? undefined : entities[entity]?.name;
-    return [title, product, site.name].filter(Boolean).join(" · ");
+  // The collection "blog" gives "Title · Blog · Site".
+  // A grouped one also shows the folder it's in, so ...
+  // "products/pantha/blog" gives "Title · Blog · Pantha · Site".
+  function pageTitle({ meta, collection }: ContentDocument): string {
+    const label = collections[collection]?.label;
+    const group = collection.split("/").at(-2);
+    return [meta.title, label, group && folderName(group), site.name]
+      .filter(Boolean)
+      .join(" · ");
   }
 
   // Title, description, canonical URL and Open Graph for any page. A page's
@@ -65,14 +77,14 @@ export function createContentMetadata({
     if (!document) return {};
 
     const { meta } = document;
-    const url = href.entry(document);
+    const url = contentPath(document);
 
     return {
-      title: titleOf(meta.title, document.entity),
+      title: pageTitle(document),
       description: meta.description,
       alternates: {
         canonical: url,
-        types: { "text/markdown": href.markdown(document) },
+        types: { "text/markdown": `${url}.md` },
       },
       // Preview card when the URL is shared. `article` adds publish and update dates.
       openGraph: {
