@@ -18,9 +18,7 @@ import {
   tableOfContents,
   toPlainMarkdown,
 } from "../domain/content-views";
-import { href, kindIndexes, pages } from "../domain/site-routes";
 import { CopyMenu } from "./copy-menu";
-import { authorOf } from "../domain/authors";
 import {
   Fragment,
   type ComponentPropsWithoutRef,
@@ -34,19 +32,6 @@ const linkIcons = {
   github: FaGithub,
   website: Globe,
 } as const satisfies Record<Author["links"][number]["kind"], unknown>;
-
-function eyebrowOf(document: ContentDocument): string | undefined {
-  switch (document.kind) {
-    case "changelog":
-      return `Version ${document.meta.version}`;
-    case "use-cases":
-      return "Use case";
-    case "coming-soon":
-      return "Coming soon";
-    default:
-      return undefined;
-  }
-}
 
 function AuthorLinks({ author }: { author: Author }) {
   return (
@@ -79,51 +64,52 @@ type LinkComponent = ElementType<
 export function ContentArticleLayout({
   document,
   body,
+  authors = [],
   displayHeader = true,
-  breadcrumbs,
+  breadcrumbs = [],
+  markdownUrl,
+  eyebrow,
+  publishedLabel = "Published",
   actions,
   linkComponent: Link = "a",
 }: {
   document: ContentDocument;
   body: ReactNode;
+  authors?: Author[];
   displayHeader?: boolean;
-  // Links before the page's title. Defaults to Home, then the index page of the document's kind.
+  // Links before the page's title. Ends with the current page. Left out when empty.
   breadcrumbs?: { label: string; href: string }[];
+  // The page's plain markdown copy, for the copy menu.
+  markdownUrl: string;
+  // Small text above the title, e.g. "Use case" or "Version 1.2".
+  eyebrow?: string;
+  // The name of the first date, e.g. "Released" for a changelog.
+  publishedLabel?: string;
   // Extra buttons above the copy menu, e.g. a PDF download.
   actions?: ReactNode;
   linkComponent?: LinkComponent;
 }) {
   const { meta } = document;
-  const crumbs = breadcrumbs ?? [
-    { label: "Home", href: pages.home },
-    {
-      label: kindIndexes[document.kind].label,
-      href: href.index(document.entity, document.kind),
-    },
-    { label: meta.title, href: "" },
-  ];
-  const authors = meta.authors.map(authorOf);
   const toc = tableOfContents(document);
-  const eyebrow = eyebrowOf(document);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-8 py-12">
-      {crumbs && crumbs.length !== 0 && (
+      {breadcrumbs.length > 0 && (
         <Breadcrumb>
           <BreadcrumbList>
-            {crumbs.map((parent, idx) => {
-              if (idx === crumbs.length - 1) {
+            {breadcrumbs.map((crumb, idx) => {
+              if (idx === breadcrumbs.length - 1) {
                 return (
-                  <BreadcrumbItem>
-                    <BreadcrumbPage>{meta.title}</BreadcrumbPage>
+                  <BreadcrumbItem key={crumb.label}>
+                    <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
                   </BreadcrumbItem>
                 );
               }
               return (
-                <Fragment key={parent.href}>
+                <Fragment key={crumb.href}>
                   <BreadcrumbItem>
                     <BreadcrumbLink asChild>
-                      <Link href={parent.href}>{parent.label}</Link>
+                      <Link href={crumb.href}>{crumb.label}</Link>
                     </BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
@@ -135,37 +121,37 @@ export function ContentArticleLayout({
       )}
 
       {displayHeader && (
-        <header className="max-w-3xl pt-6">
+        <header className="max-w-3xl py-6">
           {eyebrow && <p className="pb-2 text-sm text-[#00a3ff]">{eyebrow}</p>}
           <TitleText>{meta.title}</TitleText>
           <Spacer size={12} />
           <SubTitleText>{meta.description}</SubTitleText>
-          <div className="flex items-center gap-3 py-6 text-sm">
-            <AvatarGroup
-              people={authors}
-              className="*:data-[slot=avatar]:size-8"
-            />
-            <div className="flex flex-col">
-              {authors.map((author) => (
-                <span key={author.name}>
-                  <span className="font-medium">{author.name}</span>
-                  <AuthorLinks author={author} />
-                </span>
-              ))}
+          {authors.length > 0 && (
+            <div className="flex items-center gap-3 pt-6 text-sm">
+              <AvatarGroup
+                people={authors}
+                className="*:data-[slot=avatar]:size-8"
+              />
+              <div className="flex flex-col">
+                {authors.map((author) => (
+                  <span key={author.name}>
+                    <span className="font-medium">{author.name}</span>
+                    <AuthorLinks author={author} />
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </header>
       )}
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <article className="min-w-0 max-w-3xl lg:flex-1">{body}</article>
-        <aside className="order-first lg:order-none lg:ml-auto lg:w-60 lg:shrink-0">
+        <aside className="order-first lg:order-0 lg:ml-auto lg:w-60 lg:shrink-0">
           <div className="flex flex-col gap-6 text-sm lg:sticky lg:top-12">
             <dl className="flex flex-row gap-6 lg:gap-3 lg:flex-col">
               <div>
-                <dt className="text-muted-foreground">
-                  {document.kind === "changelog" ? "Released" : "Published"}
-                </dt>
+                <dt className="text-muted-foreground">{publishedLabel}</dt>
                 <dd>
                   <time dateTime={meta.createdAt}>
                     {formatDate(meta.createdAt)}
@@ -191,7 +177,7 @@ export function ContentArticleLayout({
               {actions}
               <CopyMenu
                 markdown={toPlainMarkdown(document)}
-                markdownUrl={href.markdown(document)}
+                markdownUrl={markdownUrl}
                 fileName={`${document.slug}.md`}
               />
             </div>
