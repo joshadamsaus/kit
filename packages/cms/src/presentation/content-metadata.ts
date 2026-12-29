@@ -1,4 +1,4 @@
-import type { ContentHref, EntitiesConfig, SiteConfig } from "../config";
+import type { ContentHref, EntitiesConfig } from "../config";
 import type { ContentDocument, ContentEntity } from "../data/content-document";
 
 // The subset of Next's Metadata that this file produces.
@@ -25,7 +25,7 @@ export function createContentMetadata({
   entities,
   href,
 }: {
-  site: SiteConfig;
+  site: { name: string };
   entities: EntitiesConfig;
   href: ContentHref;
 }) {

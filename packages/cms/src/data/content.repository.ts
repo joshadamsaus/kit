@@ -1,6 +1,5 @@
 import matter from "gray-matter";
 import { readdir, readFile } from "node:fs/promises";
-import { type EntitiesConfig, kindConfigOf } from "../config";
 import {
   type ContentDocument,
   type ContentEntity,
@@ -8,6 +7,7 @@ import {
   type ContentRef,
   contentDocumentSchema,
   contentFileExtensions,
+  contentFolderSchema,
   contentRefSchema,
 } from "./content-document";
 
@@ -60,10 +60,8 @@ async function attemptReadDirectory(dir: string): Promise<string[]> {
 
 export function createContentRepository({
   contentRoot,
-  entities,
 }: {
   contentRoot: string;
-  entities: EntitiesConfig;
 }) {
   async function read(ref: ContentRef): Promise<ContentDocument | null> {
     for (const extension of contentFileExtensions) {
@@ -78,13 +76,11 @@ export function createContentRepository({
 
   // Refs come from URLs, so they're checked before being used in a file path.
   async function get(ref: ContentRef): Promise<ContentDocument | null> {
-    const isValid = contentRefSchema.safeParse(ref).success;
-    const isPublished = kindConfigOf(entities, ref) !== undefined;
-    return isValid && isPublished ? read(ref) : null;
+    return contentRefSchema.safeParse(ref).success ? read(ref) : null;
   }
 
   async function listByKind(entity: ContentEntity, kind: ContentKind) {
-    if (!kindConfigOf(entities, { entity, kind })) return [];
+    if (!contentFolderSchema.safeParse({ entity, kind }).success) return [];
     const files = await attemptReadDirectory(
       `${contentRoot}/${dirOf({ entity, kind })}`,
     );
@@ -97,14 +93,7 @@ export function createContentRepository({
     return documents.filter((document) => document !== null);
   }
 
-  async function list() {
-    const lists = Object.entries(entities).flatMap(([entity, { kinds }]) => {
-      return Object.keys(kinds).map((kind) => listByKind(entity, kind));
-    });
-    return (await Promise.all(lists)).flat();
-  }
-
-  return { get, list, listByKind };
+  return { get, listByKind };
 }
 
 export type ContentRepository = ReturnType<typeof createContentRepository>;

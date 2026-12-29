@@ -1,4 +1,6 @@
+import { type ContentHref, type EntitiesConfig, kindConfigOf } from "../config";
 import {
+  type Author,
   type ContentDocument,
   type ContentSummary,
   contentSummarySchema,
@@ -6,7 +8,7 @@ import {
 import GithubSlugger from "github-slugger";
 
 // Views (projections) of a content document: display dates, reading time,
-// table of contents and the plain markdown copy.
+// table of contents, breadcrumbs, authors and the plain markdown copy.
 
 const WORDS_PER_MINUTE = 230;
 const FENCE = /^\s*(```|~~~)/;
@@ -124,6 +126,30 @@ export function tableOfContents({
     const depth = hashes.length;
     if (component[index]) return [];
     return depth === 2 || depth === 3 ? [{ id, text, depth }] : [];
+  });
+}
+
+// Home, the kind's index page, then the entry itself.
+export function breadcrumbsOf(
+  document: ContentDocument,
+  { entities, href }: { entities: EntitiesConfig; href: ContentHref },
+): { label: string; href: string }[] {
+  const { entity, kind, meta } = document;
+  const index = kindConfigOf(entities, document);
+  return [
+    { label: "Home", href: "/" },
+    ...(index ? [{ label: index.label, href: href.index(entity, kind) }] : []),
+    { label: meta.title, href: href.entry(document) },
+  ];
+}
+
+// The entry's authors, looked up by the ids in its frontmatter. An unknown id shows as the name.
+export function authorsOf(
+  { meta }: Pick<ContentDocument, "meta">,
+  authors: Record<string, Author>,
+): Author[] {
+  return meta.authors.map((id) => {
+    return authors[id] ?? { name: id, links: [] };
   });
 }
 

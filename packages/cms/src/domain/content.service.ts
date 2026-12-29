@@ -7,10 +7,6 @@ import type {
 } from "../data/content-document";
 import type { ContentRepository } from "../data/content.repository";
 
-export class ContentNotFoundError extends Error {
-  readonly name = "ContentNotFoundError";
-}
-
 export class ContentUnavailableError extends Error {
   readonly name = "ContentUnavailableError";
 }
@@ -19,7 +15,7 @@ export class ContentUnavailableError extends Error {
 // requests can be reviewed before publishing.
 export type ContentVisibility = "published" | "all";
 
-type ContentLogger = Pick<Console, "error" | "warn">;
+type ContentLogger = Pick<Console, "error">;
 
 function refName({ entity, kind, slug }: ContentRef): string {
   return `${entity}/${kind}/${slug}`;
@@ -60,7 +56,9 @@ export function createContentService({
     );
   }
 
+  // Null when there's no such entry, or the site doesn't publish it.
   async function get(ref: ContentRef): Promise<ContentDocument | null> {
+    if (!kindConfigOf(entities, ref)) return null;
     try {
       const document = await repository.get(ref);
       return document && isVisible(document) ? document : null;
@@ -72,20 +70,12 @@ export function createContentService({
     }
   }
 
-  async function getOrThrow(ref: ContentRef): Promise<ContentDocument> {
-    const document = await get(ref);
-    if (!document) {
-      logger.warn(`Content not found: ${refName(ref)}`);
-      throw new ContentNotFoundError(`Content ${refName(ref)} not found`);
-    }
-    return document;
-  }
-
   async function listByKind(entity: ContentEntity, kind: ContentKind) {
+    const config = kindConfigOf(entities, { entity, kind });
+    if (!config) return [];
     try {
       const documents = await repository.listByKind(entity, kind);
-      const { sortBy } = kindConfigOf(entities, { entity, kind }) ?? {};
-      return sort(documents.filter(isVisible), sortBy);
+      return sort(documents.filter(isVisible), config.sortBy);
     } catch (err) {
       logger.error(
         `Failed to list content: ${entity}/${kind} with message: ${message(err)}`,
@@ -96,7 +86,12 @@ export function createContentService({
 
   async function list() {
     try {
-      const documents = await repository.list();
+      const lists = Object.entries(entities).flatMap(([entity, { kinds }]) => {
+        return Object.keys(kinds).map((kind) => {
+          return repository.listByKind(entity, kind);
+        });
+      });
+      const documents = (await Promise.all(lists)).flat();
       return sort(documents.filter(isVisible));
     } catch (err) {
       logger.error(`Failed to list content with message: ${message(err)}`);
@@ -104,7 +99,7 @@ export function createContentService({
     }
   }
 
-  return { get, getOrThrow, list, listByKind };
+  return { get, list, listByKind };
 }
 
 export type ContentService = ReturnType<typeof createContentService>;

@@ -48,7 +48,7 @@ export const contentFrontmatterSchema = z.object({
   version: z.string().min(1),
   // Position in kinds with `sortBy: "order"`. Lower comes first.
   order: z.number().int(),
-  // Keys of the `authors` passed to createCms, shown in bylines and cards.
+  // Keys of the `authors` passed to authorsOf, shown in bylines and cards.
   authors: z.array(z.string()).min(1),
   // Hidden from production builds; shown in local dev and preview deployments.
   draft: z.boolean(),
@@ -65,6 +65,8 @@ export const contentRefSchema = z.object({
   slug: contentSlugSchema,
 });
 export type ContentRef = z.infer<typeof contentRefSchema>;
+
+export const contentFolderSchema = contentRefSchema.omit({ slug: true });
 
 export const contentDocumentSchema = contentRefSchema.extend({
   extension: contentFileExtensionSchema,
