@@ -10,7 +10,6 @@ export type Pref = (typeof prefs)[number];
 export type Eff = "light" | "dark";
 
 export const themeSchema = z.object({
-  id: z.string(),
   pref: prefSchema,
   createdAt: z.string().datetime({ offset: true }), // isoString Timestamp
   updatedAt: z.string().datetime({ offset: true }), // isoString Timestamp
@@ -18,16 +17,4 @@ export const themeSchema = z.object({
 
 export type ThemeDocument = z.infer<typeof themeSchema>;
 
-export type ThemeDocumentUpdates = Omit<
-  Partial<ThemeDocument>,
-  "id" | "updatedAt"
->;
-
-export type CreateThemeDocument = Omit<
-  ThemeDocument,
-  "id" | "createdAt" | "updatedAt"
->;
-
-export function isPref(value: unknown): value is Pref {
-  return prefs.includes(value as Pref);
-}
+export type SetThemeDocument = Omit<ThemeDocument, "createdAt" | "updatedAt">;

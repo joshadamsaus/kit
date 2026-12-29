@@ -1,39 +1,74 @@
-import { DeviceSettings, Eff, Pref } from '@repo/types'
-import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
-import type ElectronStore from 'electron-store'
+import type { ISystemTheme } from "../data/i-system-theme";
+import type { IThemeRepository } from "../data/i-theme-repository";
+import type { Eff, Pref } from "../data/theme-document";
 
-export type ThemePayload = { pref: Pref; eff: Eff }
+/**
+ * Responsible determing the theme from the saved preference and the system setting.
+ */
+export function createThemeService({
+  repository,
+  systemTheme,
+  logger = console,
+}: {
+  repository: IThemeRepository;
+  systemTheme: ISystemTheme;
+  logger?: Pick<Console, "error">;
+}) {
+  let _pref: Pref = "system";
+  let _eff: Eff | undefined; // Unknown until load() runs
 
-export function themeService({ deviceStore }: { deviceStore: ElectronStore<DeviceSettings> }) {
-  function effective(): Eff {
-    return nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
+  const _subscribers = new Set<() => void>();
+
+  const subscribe = (callback: () => void) => {
+    _subscribers.add(callback);
+    return () => {
+      _subscribers.delete(callback);
+    };
+  };
+
+  const notify = () => {
+    _subscribers.forEach((cb) => cb());
+  };
+
+  function apply(pref: Pref) {
+    _pref = pref;
+    _eff = pref === "system" ? systemTheme.get() : pref;
+    notify();
   }
 
-  function payload(): ThemePayload {
-    return { pref: deviceStore.get('theme') ?? 'system', eff: effective() }
+  async function load() {
+    try {
+      const theme = await repository.get();
+      apply(theme?.pref ?? "system");
+    } catch (err) {
+      logger.error("Failed to load the theme, using system", err);
+      apply("system");
+    }
   }
 
-  function broadcast() {
-    BrowserWindow.getAllWindows().forEach((w) => {
-      w.webContents.send('theme:changed', payload())
-    })
-  }
-
-  function setupThemeService() {
-    nativeTheme.themeSource = deviceStore.get('theme') ?? 'system'
-
-    ipcMain.handle('theme:get', () => payload())
-
-    ipcMain.on('theme:set', (_, pref: Pref) => {
-      nativeTheme.themeSource = pref
-      deviceStore.set('theme', pref)
-      broadcast()
-    })
-
-    nativeTheme.on('updated', broadcast)
+  async function setPref(pref: Pref) {
+    // Applied first, so the choice still works if it can't be saved.
+    apply(pref);
+    try {
+      await repository.set({ pref });
+    } catch (err) {
+      logger.error("Failed to save the theme", err);
+    }
   }
 
   return {
-    setupThemeService
-  }
+    get pref() {
+      return _pref;
+    },
+    get eff() {
+      return _eff;
+    },
+    subscribe,
+    load,
+    setPref,
+    // For when the system setting changes.
+    refresh: () => apply(_pref),
+  };
 }
+
+export type ThemeService = ReturnType<typeof createThemeService>;
