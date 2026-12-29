@@ -1,6 +1,5 @@
-import type { EntitiesConfig, SiteConfig } from "../config";
+import type { ContentHref, EntitiesConfig, SiteConfig } from "../config";
 import type { ContentDocument, ContentEntity } from "../data/content-document";
-import { href } from "./site-routes";
 
 // The subset of Next's Metadata that this file produces.
 export type PageMetadata = {
@@ -24,9 +23,11 @@ export type PageMetadata = {
 export function createContentMetadata({
   site,
   entities,
+  href,
 }: {
   site: SiteConfig;
   entities: EntitiesConfig;
+  href: ContentHref;
 }) {
   // "Title · Site", or "Title · Product · Site".
   function titleOf(title: string, entity: ContentEntity): string {

@@ -14,16 +14,8 @@ const kebabCaseSchema = z
 export const contentEntitySchema = kebabCaseSchema;
 export type ContentEntity = z.infer<typeof contentEntitySchema>;
 
-// Kinds match their folder, e.g. products/pantha/use-cases.
-export const contentKinds = [
-  "blog",
-  "changelog",
-  "use-cases",
-  "coming-soon",
-  "skills",
-  "docs",
-] as const;
-export const contentKindSchema = z.enum(contentKinds);
+// The type of content: a key of an entity's `kinds` in createCms. Matches its folder, e.g. blog.
+export const contentKindSchema = kebabCaseSchema;
 export type ContentKind = z.infer<typeof contentKindSchema>;
 
 // `.md` for plain markdown, `.mdx` when an entry embeds components from
@@ -54,7 +46,7 @@ export const contentFrontmatterSchema = z.object({
   updatedAt: contentDateSchema,
   // Content version, e.g. the release number of a changelog entry.
   version: z.string().min(1),
-  // Position in order-sorted sections (docs, skills). Lower comes first.
+  // Position in kinds with `sortBy: "order"`. Lower comes first.
   order: z.number().int(),
   // Keys of the `authors` passed to createCms, shown in bylines and cards.
   authors: z.array(z.string()).min(1),

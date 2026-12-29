@@ -1,6 +1,6 @@
 import matter from "gray-matter";
 import { readdir, readFile } from "node:fs/promises";
-import type { EntitiesConfig } from "../config";
+import { type EntitiesConfig, kindConfigOf } from "../config";
 import {
   type ContentDocument,
   type ContentEntity,
@@ -79,13 +79,12 @@ export function createContentRepository({
   // Refs come from URLs, so they're checked before being used in a file path.
   async function get(ref: ContentRef): Promise<ContentDocument | null> {
     const isValid = contentRefSchema.safeParse(ref).success;
-    const isPublished =
-      Object.hasOwn(entities, ref.entity) &&
-      entities[ref.entity]?.kinds[ref.kind] !== undefined;
+    const isPublished = kindConfigOf(entities, ref) !== undefined;
     return isValid && isPublished ? read(ref) : null;
   }
 
   async function listByKind(entity: ContentEntity, kind: ContentKind) {
+    if (!kindConfigOf(entities, { entity, kind })) return [];
     const files = await attemptReadDirectory(
       `${contentRoot}/${dirOf({ entity, kind })}`,
     );
@@ -100,7 +99,7 @@ export function createContentRepository({
 
   async function list() {
     const lists = Object.entries(entities).flatMap(([entity, { kinds }]) => {
-      return kinds.map((kind) => listByKind(entity, kind));
+      return Object.keys(kinds).map((kind) => listByKind(entity, kind));
     });
     return (await Promise.all(lists)).flat();
   }

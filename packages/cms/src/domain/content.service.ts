@@ -1,3 +1,4 @@
+import { type EntitiesConfig, type KindConfig, kindConfigOf } from "../config";
 import type {
   ContentDocument,
   ContentEntity,
@@ -18,9 +19,6 @@ export class ContentUnavailableError extends Error {
 // requests can be reviewed before publishing.
 export type ContentVisibility = "published" | "all";
 
-// Reference material, read in `order`; every other kind is newest first.
-const ORDERED_KINDS: ContentKind[] = ["docs", "skills"];
-
 type ContentLogger = Pick<Console, "error" | "warn">;
 
 function refName({ entity, kind, slug }: ContentRef): string {
@@ -40,10 +38,12 @@ function newestFirst(a: ContentDocument, b: ContentDocument): number {
 
 export function createContentService({
   repository,
+  entities,
   visibility,
   logger = console,
 }: {
   repository: ContentRepository;
+  entities: EntitiesConfig;
   visibility: ContentVisibility;
   logger?: ContentLogger;
 }) {
@@ -53,12 +53,10 @@ export function createContentService({
 
   function sort(
     documents: ContentDocument[],
-    kind?: ContentKind,
+    sortBy: KindConfig["sortBy"] = "newest",
   ): ContentDocument[] {
     return [...documents].sort((a, b) =>
-      kind && ORDERED_KINDS.includes(kind)
-        ? a.meta.order - b.meta.order
-        : newestFirst(a, b),
+      sortBy === "order" ? a.meta.order - b.meta.order : newestFirst(a, b),
     );
   }
 
@@ -86,7 +84,8 @@ export function createContentService({
   async function listByKind(entity: ContentEntity, kind: ContentKind) {
     try {
       const documents = await repository.listByKind(entity, kind);
-      return sort(documents.filter(isVisible), kind);
+      const { sortBy } = kindConfigOf(entities, { entity, kind }) ?? {};
+      return sort(documents.filter(isVisible), sortBy);
     } catch (err) {
       logger.error(
         `Failed to list content: ${entity}/${kind} with message: ${message(err)}`,
