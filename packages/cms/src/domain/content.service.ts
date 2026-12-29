@@ -1,4 +1,7 @@
-import type { CollectionConfig, CollectionsConfig } from "../data/cms-config";
+import type {
+  CollectionConfig,
+  CollectionsConfig,
+} from "../data/collection-config";
 import type { ContentDocument, ContentRef } from "../data/content-document";
 import type { ContentRepository } from "../data/content.repository";
 
