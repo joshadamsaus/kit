@@ -24,44 +24,51 @@ export function createContentRepository({
 }: {
   contentRoot: string;
 }) {
-  // `file` is the full path relative to contentRoot.
-  // blog/hello.md is the entry "hello" in the collection "blog".
-  // or pantha/blog/hello.md is the entry "hello" in the collection "pantha/blog"
-  async function read(file: string): Promise<ContentDocument> {
-    const { dir, name, ext } = path.parse(file);
-    const raw = await readFile(`${contentRoot}/${file}`, "utf8");
+  // blog/hello is the entry "hello" in the collection "blog"
+  // pantha/blog/hello is the entry "hello" in the collection "pantha/blog"
+  async function get({
+    collection,
+    slug,
+  }: ContentRef): Promise<ContentDocument> {
+    const md = `${contentRoot}/${collection}/${slug}.md`;
+    const mdx = `${contentRoot}/${collection}/${slug}.mdx`;
+    const isMdx = existsSync(mdx);
+    const raw = await readFile(isMdx ? mdx : md, "utf8");
     const { data, content } = matter(raw);
     return validate({
-      collection: dir,
-      slug: name,
-      extension: ext.slice(1),
+      collection,
+      slug,
+      extension: isMdx ? "mdx" : "md",
       meta: data,
       body: content,
     });
+  }
+
+  async function listByCollection({
+    collection,
+  }: {
+    collection: string;
+  }): Promise<ContentDocument[]> {
+    const files = await readdir(`${contentRoot}/${collection}`);
+    return Promise.all(
+      files
+        .filter((file) => CONTENT_FILE.test(file))
+        .map((file) => get({ collection, slug: path.parse(file).name })),
+    );
   }
 
   // Every content file under contentRoot.
   async function list(): Promise<ContentDocument[]> {
     const files = await readdir(contentRoot, { recursive: true });
     return Promise.all(
-      files.filter((file) => CONTENT_FILE.test(file)).map(read),
+      files
+        .filter((file) => CONTENT_FILE.test(file))
+        .map((file) => path.parse(file))
+        .map(({ dir, name }) => get({ collection: dir, slug: name })),
     );
   }
 
-  // Searches the list, so a ref from a URL is never used as a file path.
-  async function get({
-    collection,
-    slug,
-  }: ContentRef): Promise<ContentDocument | null> {
-    const documents = await list();
-    return (
-      documents.find((document) => {
-        return document.collection === collection && document.slug === slug;
-      }) ?? null
-    );
-  }
-
-  return { get, list };
+  return { get, list, listByCollection };
 }
 
 export type ContentRepository = ReturnType<typeof createContentRepository>;
