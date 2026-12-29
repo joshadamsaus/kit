@@ -34,6 +34,19 @@ test("a heading after nested components is listed", () => {
   ]);
 });
 
+test("underscores stay inside words but not around emphasis", () => {
+  expect(
+    tableOfContents({ body: "## The `use_cache` directive\n## _Really_ new" }),
+  ).toEqual([
+    {
+      id: "the-use_cache-directive",
+      text: "The use_cache directive",
+      depth: 2,
+    },
+    { id: "really-new", text: "Really new", depth: 2 },
+  ]);
+});
+
 test("self-closing and one-line components don't hide the headings after them", () => {
   const body = [
     "<DownloadCta />",
