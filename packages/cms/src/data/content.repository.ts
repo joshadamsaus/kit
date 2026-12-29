@@ -1,14 +1,10 @@
 import matter from "gray-matter";
 import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import {
   type ContentDocument,
-  type ContentEntity,
-  type ContentKind,
   type ContentRef,
   contentDocumentSchema,
-  contentFileExtensions,
-  contentFolderSchema,
-  contentRefSchema,
 } from "./content-document";
 
 const CONTENT_FILE = /\.(md|mdx)$/;
@@ -23,77 +19,49 @@ function validate(item: unknown): ContentDocument {
   return res.data;
 }
 
-// The folder layout: <kind> for the company, products/<entity>/<kind> for each product.
-export function dirOf({
-  entity,
-  kind,
-}: Pick<ContentRef, "entity" | "kind">): string {
-  return entity === "company" ? kind : `products/${entity}/${kind}`;
-}
-
-// ENOENT: the file or folder doesn't exist, so there's no content. Anything else is a real failure.
-function isMissing(err: unknown): boolean {
-  return (err as NodeJS.ErrnoException).code === "ENOENT";
-}
-
-async function attemptReadFile(file: string): Promise<string | null> {
-  try {
-    return await readFile(file, "utf8");
-  } catch (err) {
-    if (isMissing(err)) {
-      return null;
-    }
-    throw err;
-  }
-}
-
-async function attemptReadDirectory(dir: string): Promise<string[]> {
-  try {
-    return await readdir(dir);
-  } catch (err) {
-    if (isMissing(err)) {
-      return [];
-    }
-    throw err;
-  }
-}
-
 export function createContentRepository({
   contentRoot,
 }: {
   contentRoot: string;
 }) {
-  async function read(ref: ContentRef): Promise<ContentDocument | null> {
-    for (const extension of contentFileExtensions) {
-      const file = `${contentRoot}/${dirOf(ref)}/${ref.slug}.${extension}`;
-      const raw = await attemptReadFile(file);
-      if (raw === null) continue;
-      const { data, content } = matter(raw);
-      return validate({ ...ref, extension, meta: data, body: content });
-    }
-    return null;
+  // `file` is the full path relative to contentRoot.
+  // blog/hello.md is the entry "hello" in the collection "blog".
+  // or pantha/blog/hello.md is the entry "hello" in the collection "pantha/blog"
+  async function read(file: string): Promise<ContentDocument> {
+    const { dir, name, ext } = path.parse(file);
+    const raw = await readFile(`${contentRoot}/${file}`, "utf8");
+    const { data, content } = matter(raw);
+    return validate({
+      collection: dir,
+      slug: name,
+      extension: ext.slice(1),
+      meta: data,
+      body: content,
+    });
   }
 
-  // Refs come from URLs, so they're checked before being used in a file path.
-  async function get(ref: ContentRef): Promise<ContentDocument | null> {
-    return contentRefSchema.safeParse(ref).success ? read(ref) : null;
-  }
-
-  async function listByKind(entity: ContentEntity, kind: ContentKind) {
-    if (!contentFolderSchema.safeParse({ entity, kind }).success) return [];
-    const files = await attemptReadDirectory(
-      `${contentRoot}/${dirOf({ entity, kind })}`,
+  // Every content file under contentRoot.
+  async function list(): Promise<ContentDocument[]> {
+    const files = await readdir(contentRoot, { recursive: true });
+    return Promise.all(
+      files.filter((file) => CONTENT_FILE.test(file)).map(read),
     );
-    const slugs = files
-      .filter((file) => CONTENT_FILE.test(file))
-      .map((file) => file.replace(CONTENT_FILE, ""));
-    const documents = await Promise.all(
-      slugs.map((slug) => read({ entity, kind, slug })),
-    );
-    return documents.filter((document) => document !== null);
   }
 
-  return { get, listByKind };
+  // Searches the list, so a ref from a URL is never used as a file path.
+  async function get({
+    collection,
+    slug,
+  }: ContentRef): Promise<ContentDocument | null> {
+    const documents = await list();
+    return (
+      documents.find((document) => {
+        return document.collection === collection && document.slug === slug;
+      }) ?? null
+    );
+  }
+
+  return { get, list };
 }
 
 export type ContentRepository = ReturnType<typeof createContentRepository>;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // The intention of this data schema is to replicate the file based content
-// structure (entity/kind/slug), supported file types (.md, .mdx etc.)
+// structure (collection/slug), supported file types (.md, .mdx etc.)
 // and standardised frontmatter (metadata) for rendering a piece of static content.
 
 // Letters or digits, then zero or more "-letters-or-digits". No empty or doubled hyphens.
@@ -9,14 +9,13 @@ const kebabCaseSchema = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase kebab-case");
 
-// Who the content is about: a key of the `entities` passed to createCms. `company` lives in
-// <contentRoot>/<kind>, each product in <contentRoot>/products/<entity>/<kind>.
-export const contentEntitySchema = kebabCaseSchema;
-export type ContentEntity = z.infer<typeof contentEntitySchema>;
-
-// The type of content: a key of an entity's `kinds` in createCms. Matches its folder, e.g. blog.
-export const contentKindSchema = kebabCaseSchema;
-export type ContentKind = z.infer<typeof contentKindSchema>;
+// The folder an entry is in, relative to contentRoot: "blog" or "products/pantha/docs".
+export const contentCollectionSchema = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(?:[-/][a-z0-9]+)*$/,
+    "Use lowercase kebab-case folders, separated by /",
+  );
 
 // `.md` for plain markdown, `.mdx` when an entry embeds components from
 // the site's mdx-components.tsx.
@@ -39,34 +38,31 @@ export const contentFrontmatterSchema = z.object({
   title: z.string().min(1),
   // Meta description, card text and llms.txt summary.
   description: z.string().min(1),
-  // First published. Sorts newest-first sections and shows as "Published".
+  // First published. Collections sorts newest-first and shows as "Published".
   createdAt: contentDateSchema,
   // Last meaningful edit. Shows as "Updated" and becomes the sitemap
   // lastModified, so only bump it for real changes.
   updatedAt: contentDateSchema,
   // Content version, e.g. the release number of a changelog entry.
   version: z.string().min(1),
-  // Position in kinds with `sortBy: "order"`. Lower comes first.
+  // Position in collections with `sortBy: "order"`. Lower comes first.
   order: z.number().int(),
-  // Keys of the `authors` passed to authorsOf, shown in bylines and cards.
+  // Keys of the `authors` passed to getAuthors, shown in bylines and cards.
   authors: z.array(z.string()).min(1),
   // Hidden from production builds; shown in local dev and preview deployments.
   draft: z.boolean(),
   // Entry paths shown under "More to read", e.g. "/products/pantha/use-cases/team-ai-rollout".
-  // Empty falls back to the same kind, then the same entity, then anything.
+  // Empty leaves the choice to the site.
   related: z.array(z.string().startsWith("/")),
 });
 export type ContentFrontmatter = z.infer<typeof contentFrontmatterSchema>;
 
 // Identifies one entry, and with the extension locates its file.
 export const contentRefSchema = z.object({
-  entity: contentEntitySchema,
-  kind: contentKindSchema,
+  collection: contentCollectionSchema,
   slug: contentSlugSchema,
 });
 export type ContentRef = z.infer<typeof contentRefSchema>;
-
-export const contentFolderSchema = contentRefSchema.omit({ slug: true });
 
 export const contentDocumentSchema = contentRefSchema.extend({
   extension: contentFileExtensionSchema,
