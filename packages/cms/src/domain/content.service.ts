@@ -38,7 +38,7 @@ function newestFirst(a: ContentDocument, b: ContentDocument): number {
   );
 }
 
-export function useContentService({
+export function createContentService({
   repository,
   visibility,
   logger = console,
@@ -108,4 +108,4 @@ export function useContentService({
   return { get, getOrThrow, list, listByKind };
 }
 
-export type ContentService = ReturnType<typeof useContentService>;
+export type ContentService = ReturnType<typeof createContentService>;
