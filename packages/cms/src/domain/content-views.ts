@@ -1,14 +1,14 @@
-import { type ContentHref, type EntitiesConfig, kindConfigOf } from "../config";
 import {
   type Author,
   type ContentDocument,
+  type ContentRef,
   type ContentSummary,
   contentSummarySchema,
 } from "../data/content-document";
 import GithubSlugger from "github-slugger";
 
-// Views (projections) of a content document: display dates, reading time,
-// table of contents, breadcrumbs, authors and the plain markdown copy.
+// Views (projections) of a content document: its URL, display dates, reading time,
+// table of contents, authors and the plain markdown copy.
 
 const WORDS_PER_MINUTE = 230;
 const FENCE = /^\s*(```|~~~)/;
@@ -90,6 +90,12 @@ function plainText(markdown: string): string {
   );
 }
 
+// An entry's URL is its path in the content folder: content/blog/hello.md is at /blog/hello.
+// Its plain markdown copy is at the same URL with .md on the end.
+export function contentPath({ collection, slug }: ContentRef): string {
+  return `/${collection}/${slug}`;
+}
+
 // Bodies stay on the server, out of client bundles.
 export function toSummary(document: ContentDocument): ContentSummary {
   return contentSummarySchema.parse(document);
@@ -129,22 +135,9 @@ export function tableOfContents({
   });
 }
 
-// Home, the kind's index page, then the entry itself.
-export function breadcrumbsOf(
-  document: ContentDocument,
-  { entities, href }: { entities: EntitiesConfig; href: ContentHref },
-): { label: string; href: string }[] {
-  const { entity, kind, meta } = document;
-  const index = kindConfigOf(entities, document);
-  return [
-    { label: "Home", href: "/" },
-    ...(index ? [{ label: index.label, href: href.index(entity, kind) }] : []),
-    { label: meta.title, href: href.entry(document) },
-  ];
-}
-
-// The entry's authors, looked up by the ids in its frontmatter. An unknown id shows as the name.
-export function authorsOf(
+// Turns the author ids in the frontmatter, e.g. ["josh"], into the names and links to show.
+// An id that isn't in `authors` is shown as the name.
+export function getAuthors(
   { meta }: Pick<ContentDocument, "meta">,
   authors: Record<string, Author>,
 ): Author[] {

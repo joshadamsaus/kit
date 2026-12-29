@@ -1,6 +1,6 @@
+import type { CollectionConfig, CollectionsConfig } from "../data/cms-config";
 import type { ContentDocument, ContentRef } from "../data/content-document";
 import type { ContentRepository } from "../data/content.repository";
-import type { CollectionConfig, CollectionsConfig } from "./config";
 
 export class ContentUnavailableError extends Error {
   readonly name = "ContentUnavailableError";
