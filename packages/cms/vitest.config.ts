@@ -10,7 +10,9 @@ export default mergeConfig(
     resolve: {
       // Mirrors the paths in tsconfig.json.
       alias: {
-        "@joshadamsaus/ui": fileURLToPath(new URL("./src", import.meta.url)),
+        "@joshadamsaus/ui": fileURLToPath(
+          new URL("../ui/src", import.meta.url),
+        ),
       },
     },
   }),
