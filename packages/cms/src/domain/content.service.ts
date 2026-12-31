@@ -2,7 +2,10 @@ import type {
   CollectionConfig,
   CollectionsConfig,
 } from "../data/collection-config";
-import type { ContentDocument, ContentRef } from "../data/content-document";
+import {
+  type ContentDocument,
+  type ContentRef,
+} from "../data/content-document";
 import type { ContentRepository } from "../data/content.repository";
 
 export class ContentUnavailableError extends Error {

@@ -52,7 +52,7 @@ export const contentFrontmatterSchema = z.object({
   // Hidden from production builds; shown in local dev and preview deployments.
   draft: z.boolean(),
   // Entry paths shown under "More to read", e.g. "/products/pantha/use-cases/team-ai-rollout".
-  // Empty leaves the choice to the site.
+  // They can be in any collection. When empty, others from the same collection are shown.
   related: z.array(z.string().startsWith("/")),
 });
 export type ContentFrontmatter = z.infer<typeof contentFrontmatterSchema>;
