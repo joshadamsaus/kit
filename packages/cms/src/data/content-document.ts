@@ -72,10 +72,6 @@ export const contentDocumentSchema = contentRefSchema.extend({
 });
 export type ContentDocument = z.infer<typeof contentDocumentSchema>;
 
-// List views: everything but the body, so bodies stay out of client bundles.
-export const contentSummarySchema = contentDocumentSchema.omit({ body: true });
-export type ContentSummary = z.infer<typeof contentSummarySchema>;
-
 export const authorLinkKinds = ["x", "linkedin", "github", "website"] as const;
 
 export const authorSchema = z.object({

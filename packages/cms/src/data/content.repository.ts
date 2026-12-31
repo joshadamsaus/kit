@@ -2,19 +2,36 @@ import matter from "gray-matter";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import z from "zod";
 import {
+  contentDocumentSchema,
   type ContentDocument,
   type ContentRef,
-  contentDocumentSchema,
 } from "./content-document";
 
 const CONTENT_FILE = /\.(md|mdx)$/;
 
-function validate(item: unknown): ContentDocument {
-  const res = contentDocumentSchema.safeParse(item);
+function validate<Schema extends z.ZodTypeAny>({
+  schema,
+  name,
+  item,
+  metadata = {},
+}: {
+  schema: Schema;
+  // The document's name, for the error message.
+  name: string;
+  item: unknown;
+  // Where the item came from, e.g. { file } or { table, id }. Logged, so nothing private.
+  metadata?: Record<string, unknown>;
+}): z.infer<Schema> {
+  const res = schema.safeParse(item);
   if (!res.success) {
+    const issues = res.error.issues
+      .map(({ path, message }) => `- ${path.join(".")}: ${message}`)
+      .join("\n");
     throw new Error(
-      `Zod validation failed for ContentDocument: ${JSON.stringify(res.error.format(), null, 2)}`,
+      `Zod validation failed for ${name} ${JSON.stringify(metadata)}\n${issues}`,
+      { cause: res.error },
     );
   }
   return res.data;
@@ -33,11 +50,16 @@ export function createContentRepository({
     const raw = await readFile(`${contentRoot}/${file}`, "utf8");
     const { data, content } = matter(raw);
     return validate({
-      collection: dir,
-      slug: name,
-      extension: ext.slice(1),
-      meta: data,
-      body: content,
+      schema: contentDocumentSchema,
+      name: "ContentDocument",
+      item: {
+        collection: dir,
+        slug: name,
+        extension: ext.slice(1),
+        meta: data,
+        body: content,
+      },
+      metadata: { file },
     });
   }
 
