@@ -1,9 +1,7 @@
-import {
-  type Author,
-  type ContentDocument,
-  type ContentRef,
-  type ContentSummary,
-  contentSummarySchema,
+import type {
+  Author,
+  ContentDocument,
+  ContentRef,
 } from "../data/content-document";
 import GithubSlugger from "github-slugger";
 
@@ -96,9 +94,21 @@ export function contentPath({ collection, slug }: ContentRef): string {
   return `/${collection}/${slug}`;
 }
 
-// Bodies stay on the server, out of client bundles.
-export function toSummary(document: ContentDocument): ContentSummary {
-  return contentSummarySchema.parse(document);
+// The entries to show under "More to read"
+export function relatedDocuments(
+  document: ContentDocument,
+  documents: ContentDocument[],
+): ContentDocument[] {
+  const others = documents.filter(
+    (entry) => contentPath(entry) !== contentPath(document),
+  );
+  const picked = document.meta.related
+    .map((path) => others.find((entry) => contentPath(entry) === path))
+    .filter((entry) => entry !== undefined);
+  const sameCollection = others.filter(
+    ({ collection }) => collection === document.collection,
+  );
+  return (picked.length > 0 ? picked : sameCollection).slice(0, 3);
 }
 
 // Prose words only: code, JSX tags, imports and URLs don't count.
