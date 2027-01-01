@@ -1,0 +1,5 @@
+@import "@joshadamsaus/ui/globals.css";
+
+/* Tailwind skips node_modules, so it's told where the packages' classes are. */
+@source "../node_modules/@joshadamsaus/ui/src";
+@source "../node_modules/@joshadamsaus/cms/src";
