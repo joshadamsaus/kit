@@ -14,17 +14,17 @@ related: []
 
 ## Purpose
 
-With AI you can produce significantly more code than previously possible, this introduces an interesting problem. "How can you trust that everything is working correctly?" Without having to review every line of code and manually test all the possible all the edge cases on the running application.
+With AI you can produce significantly more code than previously possible. This introduces an interesting problem: how can you trust that everything is working correctly, without having to review every line of code and manually test all the possible edge cases on the running application?
 
-This document attempts to present a solution to this problem by implementing a **behavioural** testing approach of the **public interface** of a **complete running application**. With **supplementary intergration and unit tests** of code that cannout be reliably tested in this manner.
+This document attempts to present a solution to this problem: **behavioural** tests of the **public interface** of a **complete running application**, with **supplementary integration and unit tests** for code that cannot be reliably tested in this manner.
 
 ## Requirements
 
 To address this problem, the solution should meet the following requirements:
 
 - Replace manually testing the entire application.
-- Let people and agents change any code behind them without breaking the tests.
-- Non-tautological: Dont simply prove the "code does what the code does" in a different format.
+- Let people and agents change how the code works inside without breaking the tests.
+- Non-tautological: Don't simply prove the "code does what the code does" in a different format.
 
 ## Solution
 
@@ -41,14 +41,14 @@ To address this problem, the solution should meet the following requirements:
 
 ### Supplementary Tests
 
-**Quick tests** - the exceptions (Vitest or other). They call a service, a function or some other code. For cases that fall outside the behavioural tests, for example:
+**Quick tests** - the exceptions (Vitest or other). They call a service, a function or some other code directly, for cases that fall outside the behavioural tests. For example:
 
-- Code with many cases: Such as complex pattern matching rules for email domain blocking.
-- Errors only a developer sees: E.g. for invalid data validation.
+- Code with many cases: such as complex pattern matching rules for email domain blocking.
+- Errors only a developer sees: such as when a content file is invalid.
 
 ## Process
 
-1. Ask youself, what should I test?
+1. Ask yourself, what should I test?
 
 ```md
 Would I manually test this before releasing it?
@@ -61,13 +61,13 @@ Would I manually test this before releasing it?
 - **Yes** - write an end-to-end test.
 - **No, or it has too many cases** - write a quick test.
 
-2. Define test edge cases - think through and list all the edge cases you would test by hand.
+2. Define the test cases - think through and list all the edge cases you would test by hand.
 
 3. Write & run the tests.
 
-4. Work through each broken test one at a time: Fix the error, run the tests, repeat until fixed.
+4. Work through each failing test one at a time: fix the code, run the tests, repeat until they pass.
 
-5. Break the code on purpose, and check each test fails.
+5. Break the code on purpose, and check that a test fails each time.
 
 ### General Rules
 
@@ -100,28 +100,33 @@ Would this only fail if Zod, React or the framework broke? Delete it.
 Does an end-to-end test already catch this? Delete the quick test.
 ```
 
-### Implementation
+## Implementation
 
-## Folders and Files
+### Folders and Files
 
-Sample folder and file structure for configuring this is presented below.
-
-<TODO - please clean up the diagram below in a concise manner.>
+A sample folder and file structure is presented below.
 
 ```
 packages/
 ├── organisations/
-│   └── src/domain/
-│       ├── organisation.service.ts
-│       └── organisation.service.test.ts   // Quick tests, only if needed
-|   └── tests/
-        ├── app/                            // The smallest app that uses the package
-        └── e2e/                            // One file per page, endpoint or command
-└── organisations-tests/                    // alternatively lift the tests out of the package
+│   ├── src/domain/
+│   │   ├── organisation.service.ts
+│   │   └── organisation.service.test.ts   // Quick tests, only if needed
+│   └── tests/                             // Option 1: inside the package
+│       ├── app/                           // The smallest app that uses the package
+│       └── e2e/                           // One file per page, endpoint or command
+└── organisations-tests/                   // Option 2: in their own package
     ├── app/
     └── e2e/
 apps/
-└── cli/   // the same test structure is followed for an app
+└── cli/
+    ├── src/
+    └── tests/
+        └── e2e/                           // No test app needed, as the tests run the real one
+```
+
+```md
+Does the test app need its own dependencies?, e.g. to install Next.js? Yes -> option 2. No -> option 1.
 ```
 
 ## Golden reference
@@ -135,3 +140,4 @@ apps/
 - [Matt Pocock: tdd skill](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)
 - [Lauren Tan: pstack](https://github.com/cursor/plugins/tree/main/pstack), "Test Behavior, Not Implementation" and "Prove It Works"
 - For the opposite view, [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)
+- Turborepo [doesn't support](https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository) a package inside another package.
