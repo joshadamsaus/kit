@@ -5,7 +5,8 @@
   "description": "Shared documentation.",
   "license": "MIT",
   "files": [
-    "architecture"
+    "architecture",
+    "security"
   ],
   "exports": {
     "./*": "./*"
