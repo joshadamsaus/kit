@@ -1,3 +1,15 @@
+---
+title: Agent Safety: Claude Code
+description: How to minimise the risk of negative actions by Claude Code.
+createdAt: "2027-01-01"
+updatedAt: "2027-01-01"
+version: "1.0.0"
+order: 3
+authors: [josh]
+draft: false
+related: []
+---
+
 # Agent Safety: Claude Code
 
 ## Purpose
