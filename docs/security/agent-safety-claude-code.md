@@ -94,6 +94,21 @@ The `denyWrite` wildcards only work on macOS. On Linux or WSL2, remove them and 
 }
 ```
 
+You may find this too restrictive, in that case you can add additional bypasses to the excluded commands lists for common operations your agent may want to perform for known safe scripts and commands in your repo as follows.
+
+```json
+{
+  "sandbox": {
+    ...
+    "excludedCommands": [
+      ...,
+      "pnpm test:e2e",
+      "pnpm test:e2e *"
+    ],
+  }
+}
+```
+
 ### Branch Protection Rules
 
 **Creating the rules:** Settings > Rules > Rulesets
