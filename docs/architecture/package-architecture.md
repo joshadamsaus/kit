@@ -1,8 +1,8 @@
 ---
 title: Package Architecture
-description: TODO - please create a short and concise description for this.
+description: How to structure a domain as one package that any app can use.
 createdAt: "2027-01-01"
-updatedAt: "2027-01-01"
+updatedAt: "2027-01-02"
 version: "1.0.0"
 order: 1
 authors: [josh]
@@ -14,40 +14,37 @@ related: []
 
 ## Purpose
 
-<TODO- please readword this entire Secition read more clearly and concisely with removing any key information>
+Define a golden reference for structuring one package, so every package after it can follow the same pattern, whatever its domain. Enabling manageable code scaling.
 
-<TOOD - here are my general thoughts on what the purpose or problem is for setting up a golden reference for setting up a package which follows my design principals, ui library and service design philosophies... but more than that, its about setting up the overall structure of a package for one package really well so subsequent packages can follow the same pattern.>
+In a complex codebase, the code for one domain (e.g. organisations) tends to get scattered over time. A service starts out in an API. Then a client needs its data structure, so the types move to a shared `types` package. Then web, mobile and desktop apps need to display it, so its components end up in a `ui` package or in each app. This makes the domain:
 
-Define a golden reference for structuring a package so that it can be scaled for any domain.
+- Hard to understand and change, as you have to find all the pieces first.
+- Hard to share, as a second app can't use logic that lives inside the first.
+- Hard to test end to end.
 
-<TODO - "Without this, one domain ends up spread out: its types in a types package, its components in a ui package, and its logic inside an app. Changing it means finding all of them, and a second app can't use the logic." - can we merge this information into the below paragraph somehow?>
-When working on a complex codebase, related code for a specific purpose or domain can tend to get spilt across multiple packages and applications over time. For example, if a service was initially designed on an api, then a requirement to share the datastructure with a client arises, you might move it to a shared `types` package, or you might want to create renderings of that in a web, mobile or desktop application, resulting code for one domain, now being scattered across an api, a shared types package and consuming applications. This creates code that is not only hard to understand, but hard to share across other applications that may need it and also hard to test the functionality end to end. This problem is fundamentally related to `code-sharing-architecture` as a process to mitgrate code to a shared repository needs to be defined so all the relevant pieces can be reused across many consuming repositories.
+This is closely related to [Code Sharing Architecture](https://github.com/joshadamsaus/kit/blob/main/docs/architecture/code-sharing-architecture.md). Moving code to a shared repository is much easier when all the pieces of a domain move together.
 
-<TODO - is there a more official correct name or this?>
+This document attempts to solve this problem using **domain packages**: one package per domain, with its own data, domain and presentation layers. This means we have:
 
-This document attempts to solve this problem using **full layer (data/domain/presentation) packages**. This means we have:
+- Locality of Functionality: The data structures, repositories, services, public interfaces and tests are stored together, for people and for agents.
+- Sharability: Any app can use the whole domain, or only the layers it needs.
 
-- Locality of Functionality: The data structures, repositories, services, public interfaces and tests are are stored in the single package, for people and for agents.
-- Sharability: Everything can be shared with any consumer.
+A few nice to haves when doing this:
 
-A few nice to haves when doing this is to
-
-- Make the logic not depend on a framework, so a website, API, CLI or desktop app can use it.
-- It can be tested without starting an app.
+- The logic doesn't depend on a framework, so a website, API, CLI or desktop app can use it.
+- The logic can be tested without starting an app.
 
 ## Solution
 
-The package structure is best communcated by the following diagram:
-
-<TODO - maybe we should mention something about subpackgeas in here and the rules around setting up a package / subpackage relationship in a concise way.>
+The package structure is best communicated by the following diagram:
 
 ```mermaid
 flowchart TB
     Apps["Apps<br/>Next.js, NestJS, CLI"]
-    Tests["organisations-tests<br/>package"]
+    Tests["End-to-end test package"]
     subgraph organisations [organisations package]
         direction LR
-        Presentation["presentation<br/>public interfaces e.g components"] --> Domain["domain<br/>service"] --> Data["data<br/>document, repository"]
+        Presentation["presentation<br/>public interfaces e.g. components"] --> Domain["domain<br/>service"] --> Data["data<br/>document, repository"]
     end
     Users["users package"]
     Ui["ui package"]
@@ -62,7 +59,7 @@ An arrow means "imports". Every domain package has the same layers inside, and a
 
 ### Layers
 
-This fundamentally follows the `principals.md`, `service-design.md` and `ui-library.md` adapted for a package.
+Based on the upcoming `principals`, `service-design` and `ui-library` architecture documents.
 
 **Data layer** - `data/`
 
@@ -71,45 +68,51 @@ This fundamentally follows the `principals.md`, `service-design.md` and `ui-libr
 
 **Domain layer** - `domain/`
 
-<TODO - add some sample calculator files here>
-
 - **Service** - business rules and error handling, with the repository passed in. It throws its own errors, and the app turns them into e.g. an HTTP status.
 - **Orchestrator** - a service that coordinates other services.
+- **Calculator** - plain functions that work something out from their inputs. It doesn't read or write anything, so it's easy to test when there are many cases.
 
 **Presentation layer** - `presentation/`
 
-<TODO - can also include some examples of other shareable presentation layer components, which might be react native componetns, or nest api, or cli interfaces, not sure exactly how this would be setup at this stage.>
+How people or other programs use the domain. Only add what more than one app would share. Generic components or code belong in a separate package e.g. `ui`.
 
-- Components for this domain, only if it needs its own. Generic components belong in the ui package.
+| Used by | Example                                         |
+| ------- | ----------------------------------------------- |
+| Website | React component: `organisation-card.tsx`        |
+| Mobile  | React Native component: `organisation-card.tsx` |
+| API     | NestJS controller: `organisation.controller.ts` |
+| CLI     | Command: `create-organisation.command.ts`       |
+
+So far I've only done this for websites. If a package needs more than one, start with a folder for each, e.g. `presentation/web/` and `presentation/api/`.
 
 **The app**
 
-- Wiring, environment variables, routes, controllers and DTOs.
+- Wiring, environment variables and routes, plus any controllers, DTOs and components that only it uses.
 
 ## Implementation
 
 ### Folders and Files
 
-<TODO - this should be updated to match the test-architecture document diagram or potentially reference it>
-
 ```
 packages/
 ├── organisations/
-│   └── src/
-│       ├── data/
-│       │   ├── organisation-document.ts
-│       │   └── organisation.repository.ts
-│       ├── domain/
-│       │   ├── organisation.service.ts
-│       │   └── organisation.service.test.ts   // Quick tests, only if needed
-│       └── presentation/
-│           └── organisation-card.tsx
-└── organisations-tests/                       // Only if it needs e2e tests
-    ├── app/                                   // The smallest app that uses the package
-    └── e2e/
+│   ├── src/
+│   │   ├── data/
+│   │   │   ├── organisation-document.ts
+│   │   │   └── organisation.repository.ts
+│   │   ├── domain/
+│   │   │   ├── organisation.service.ts
+│   │   │   ├── organisation.service.test.ts     // Quick tests, only if needed
+│   │   │   └── organisation-price.calculator.ts
+│   │   └── presentation/
+│   │       └── organisation-card.tsx
+│   └── tests/                                   // End-to-end tests, option 1: inside the package
+└── organisations-tests/                         // End-to-end tests, option 2: in their own package
 ```
 
-## Using a package
+See [Test Architecture](https://github.com/joshadamsaus/kit/blob/main/docs/architecture/test-architecture.md) for what goes in the tests folder, and which option to use.
+
+## Example Usage
 
 ### In an app
 
@@ -139,15 +142,6 @@ export function createOrganisationService({
 }
 ```
 
-## Testing
-
-- **End-to-end tests** are the main tests. They go in `<name>-tests`, and use the package as a real app does.
-- **Quick tests** sit beside the code, and only cover what the end-to-end tests can't.
-
-See [Test Architecture](https://github.com/joshadamsaus/kit/blob/main/docs/architecture/test-architecture.md) for what to test, and how.
-
-The tests are a separate package so that the app's framework and test tools aren't dependencies of the package itself.
-
 ## Golden reference
 
 [`packages/cms`](https://github.com/joshadamsaus/kit/tree/main/packages/cms) and [`packages/cms-tests`](https://github.com/joshadamsaus/kit/tree/main/packages/cms-tests).
@@ -173,9 +167,16 @@ Presentation imports domain, and domain imports data. Packages never import each
 #### Rule 2 – Keep the app out of the package
 
 ```md
-Does the package read an environment variable, name a table or import a server framework? Pass it in from the app.
+Does the package read an environment variable or name a table? Pass it in from the app.
+Does the data or domain layer import a framework, e.g. Next.js or NestJS? Move that part to the presentation layer or the app.
 ```
 
 ## Notes
 
 - Apps only load the files they import, but they install everything in a package's `dependencies`. If an API or CLI uses a package that has components, list what only the components need (e.g. React and the ui package) as optional peer dependencies. Websites then install them, and the API doesn't.
+- Website build tools can compile a package's TypeScript for you. An app without one, e.g. most NestJS APIs and CLIs, needs the package compiled to JavaScript first.
+
+## References
+
+- [Martin Fowler: Presentation Domain Data Layering](https://martinfowler.com/bliki/PresentationDomainDataLayering.html), on splitting a larger system by domain first, with the layers inside each one
+- [Turborepo: Internal Packages](https://turborepo.dev/docs/core-concepts/internal-packages), on when to compile a package

@@ -2,7 +2,7 @@
 title: Code Sharing Architecture
 description: How to share code across projects in a scalable manner.
 createdAt: "2027-01-01"
-updatedAt: "2027-01-01"
+updatedAt: "2027-01-02"
 version: "1.0.0"
 order: 1
 authors: [josh]
@@ -14,22 +14,29 @@ related: []
 
 ## Purpose
 
-<TODO - Please reword the purpose section to be more clear and concise without loosing the key purpose and problem definition>
-<TODO - Here is some more background on the problem "After spending some time in the software industry working for multiple clients across many projects and repos. You might start to find that you have accumulated alot of code and have it scattered and duplicated across these repositories.">
+Determine a scalable solution for sharing code between multiple monorepos, so code can be written once and used by any app.
 
-Determine a scalable solution for code sharing between multiple monorepos so code can be written once and used by any app.
+After working in software for a while, across many clients and projects, you end up with a lot of useful code that is scattered and duplicated across repositories.
 
-Setting up a project as a monorepo is currently the best **single project** solution I am aware of for code sharing. Namely for the following reasons:
+Within a **single project**, a monorepo is the best solution I am aware of for this problem, as it provides:
 
-- Locality of Functionality: Everything is stored neatly in one location - you can search through and understand all the logic in one folder, the IP boundary is clear and agents have everything they need to understand how a system works in the one location.
-- Real-time Updates: Consuming applications are updated in real-time when shared code is edited if using a build system like turborepo.
-- Productivity: No timely package publishing process and dependency updates.
+- Locality of Functionality: Everything is in one place. You can search and understand all the logic in one folder, the IP boundary is clear, and agents have everything they need to understand how the system works.
+- Real-time Updates: Apps pick up edits to shared code straight away (when using a package manager that links to the source code (e.g. pnpm) and a build system that can rebuild dist folders in realtime [e.g. turborepo])
+- Productivity: No publishing packages or updating dependencies.
 
-However, this solution tends to break down when you encounter a hard constraint preventing you storing all your code in the one repo. For example, an ownership boundary, such as working for multiple clients (you cant store all their IP in the same location for legal reasons) or you need to make the code available to other external consumers such as the open source community.
+However, this breaks down when you can't store all your code in the one repo. For example:
 
-This is already solved in the industry with simple copy/pasting or package managers however the former results in significant code duplication and drift and the latter in overly ownerous package publishing and management not to mention, these shares packages likely have interdependencies between one another meaning to update one package based on another, you need to update and publish package a, update the dependencies in package b, then import the updated dependency, and thats before you can even see the changes working in package a, very slow and inefficient if you ask me.
+- Ownership: You work for multiple clients, and can't legally store all their IP in the same place.
+- External consumers: You want to make some of the code available to others, such as the open source community.
 
-This document attempts to solve this problem with a simple solution, a **shared code monorepo** (lets call it a kit) stored with all your other monorepos in a **central folder** (lets call it the hub or workspace) where monorepos that depend on the kit use **syslinked dependencies** to keep their real time update benefits with you build system of choice (i.e. turborepo). You can then work in this hub as a code workspace to keep all the great benefits of a monorepo, whilst still benefiting from sharing your code across repos. Win-win if you ask me.
+The industry's usual solutions both have a cost:
+
+- Copy and paste: The code is duplicated, and the copies drift apart.
+- Published packages: Every change is slow. If package b depends on package a, you need to publish a, update it in b, publish b, then update the app, all before you can see the change working.
+
+This document attempts to solve this problem with a simple solution: a **shared code monorepo** (let's call it the kit), stored with all your other monorepos in a **central folder** (let's call it the hub). During development, the other repos use **symlinks** to the kit, so edits show up in real time. When deployed, they install its published packages.
+
+You can then open the hub as one workspace, and keep the main benefits of a monorepo whilst sharing code across repos. Win-win if you ask me.
 
 ## Solution: Shared Code (`kit`) Monorepo
 
@@ -38,74 +45,90 @@ The solution is best communicated by the graphic below.
 ```mermaid
 flowchart BT
   kit["Kit repo: generic, reusable packages"]
-  pkg["pkg manager: versioned @namespace packages (e.g. @joshadamsaus)"]
+  registry["Package registry (e.g. npm): versioned @namespace packages"]
   consumer["Consuming repos: repo-1, repo-2, repo-3 ... etc."]
   public["Deployed apps: web, desktop, mobile, api, cli ... etc."]
 
-  kit -->|"publish"| pkg
-  pkg -->|"install"| consumer
+  kit -->|"publish"| registry
+  registry -->|"install"| consumer
   consumer -->|"deploy"| public
   kit -.->|"live link, local real-time development"| consumer
 ```
 
 ## Implementation
 
-An implementation for this using turborepo for build system can be completed with the file structure and development automating scripts for `syslinks` in the sections below.
+This can be implemented with pnpm and Turborepo, using the file structure and scripts below.
 
 ### File Structure
 
-Best communicated by the diagram below, noting that the kit folder structure should simply replicate the standardised consumer repo structure, so a file keeps the same path when it moves.
-
-<TODO - please clean up and fix this diagram without loosing the information it is communicating.>
+The kit uses the same folder structure as the consuming repos, so a file keeps the same path when it moves.
 
 ```
-hub/
-|
-|    consumer/
-    ├── apps/
-    │   ├── landing/     # @consumer/landing: basic landing page
-    │   └── docs/        # @consumer/docs: basic documentation website
+hub/                       # Central folder, opened as one workspace
+├── consumer/              # One repo per client or project
+│   ├── apps/
+│   │   ├── landing/       # @consumer/landing: basic landing page
+│   │   └── docs/          # @consumer/docs: basic documentation website
+│   ├── packages/
+│   │   ├── ui/            # @consumer/ui: ui components only this project uses
+│   │   └── markdown/      # @consumer/markdown: markdown logic only this project uses
+│   └── turbo.json
+└── kit/                   # The shared code repo
     ├── packages/
-    │   ├── ui/          # @consumer/ui: shared ui react components
-    │   └── markdown/    # @consumer/markdown: shared markdown rendering logic
-    └── turbo.json
-
-    kit/
-    ├── packages/
-    │   ├── ui/          # @kit/ui: shared ui react components
-    │   └── markdown/    # @kit/markdown: shared markdown rendering logic
+    │   ├── ui/            # @namespace/ui: shared ui react components
+    │   └── markdown/      # @namespace/markdown: shared markdown rendering logic
     └── turbo.json
 ```
+
+See [Package Architecture](https://github.com/joshadamsaus/kit/blob/main/docs/architecture/package-architecture.md) for how to structure each package.
 
 ### Scripts
 
-<TODO - please generalise this>
+In the `package.json` of each app that uses the kit, e.g. `consumer/apps/landing/package.json`:
 
 ```json
 {
   "scripts": {
     "dev": "next dev",
-    "link:kit": "ln -sfn \"$PWD/../../../kit/packages/ui\" node_modules/@joshadamsaus/ui",
-    "dev:linked": "pnpm link:kit && next dev",
-    ...
+    "dev:linked": "pnpm link:kit && pnpm dev",
+    "link:kit": "ln -sfn \"$PWD/../../../kit/packages/ui\" node_modules/@namespace/ui",
+    "unlink:kit": "pnpm install --config.optimisticRepeatInstall=false"
+  },
+  "dependencies": {
+    "@namespace/ui": "^1.0.0"
   }
 }
 ```
 
+- `pnpm dev:linked` uses your local kit, live.
+- `pnpm unlink:kit` goes back to the published version.
+
+To link more than one package, add an `ln` command for each to `link:kit`.
+
 ### Process
 
-<TODO - please make this more concise.>
+Should it go in the kit?
+
+```md
+Do I own this code, is it generic, and does a second repo need it?
+```
+
+**No** - keep it in the repo it's in.
+
+**Yes** - move it:
 
 1. Move the file to the same path in `kit`.
-2. Install the kit package in the entity package the file came from, if it is unpublished you might need to use pnpm linking to get the install working initially. `"@joshadamsaus/cms": "link:../../../kit/packages/cms",`
-3. Update the implementations to use the new shared package.
-   Optionally re-export it from the old path, so existing imports don't change:
+2. Add the kit package to the `package.json` of the package the file came from. If it isn't published yet, link to it for now: `"@namespace/markdown": "link:../../../kit/packages/markdown"`.
+3. Update the imports, or re-export it from the old path so they don't need to change:
 
 ```ts
-// {entity}/packages/ui/src/blocks/markdown/markdown.tsx
-export * from "@joshadamsaus/ui/blocks/markdown/markdown";
+// consumer/packages/ui/src/blocks/markdown/markdown.tsx
+export * from "@namespace/ui/blocks/markdown/markdown";
 ```
+
+4. Before deploying, publish the kit package and install the new version.
 
 ### Notes
 
-- **Live links are for local development only** — `link:` shows kit edits instantly, but deploys don't have the `kit` folder, so they install the published version.
+- **Live links are for local development only** - deploys don't have the `kit` folder. The symlink from `link:kit` is safe, as it's never committed. A `link:` dependency in `package.json` is committed, so replace it with the published version before deploying.
+- **The app's build tool needs to allow the link** - it has to read files outside its repo, and compile the kit's TypeScript. In Next.js, these are the `turbopackAdditionalRoots` and `transpilePackages` settings.
