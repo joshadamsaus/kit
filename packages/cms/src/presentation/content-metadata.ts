@@ -34,27 +34,23 @@ export function createContentMetadata({
     return [meta.title, label, site.name].filter(Boolean).join(" · ");
   }
 
-  // Title, description, canonical URL and Open Graph for any page. A page's
-  // openGraph replaces the root layout's, so it repeats the site-wide fields.
-  function pageMetadata({
-    title,
-    description,
-    path,
-  }: {
-    title: string;
-    description: string;
-    path: string;
-  }): PageMetadata {
+  // The page that lists a collection's entries. Its title is "Collection label · Site".
+  function collectionMetadata(collection: string): PageMetadata {
+    const { label, intro } = collections[collection] ?? {};
+    const title = `${label} · ${site.name}`;
+    const url = `/${collection}`;
+
     return {
       title,
-      description,
-      alternates: { canonical: path },
+      description: intro,
+      alternates: { canonical: url },
+      // A page's openGraph replaces the root layout's, so it repeats the site-wide fields.
       openGraph: {
         type: "website",
         siteName: site.name,
-        url: path,
+        url,
         title,
-        description,
+        description: intro ?? "",
       },
     };
   }
@@ -86,5 +82,5 @@ export function createContentMetadata({
     };
   }
 
-  return { pageMetadata, contentMetadata };
+  return { collectionMetadata, contentMetadata };
 }
