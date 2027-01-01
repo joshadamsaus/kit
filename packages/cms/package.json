@@ -5,18 +5,15 @@
   "files": [
     "src"
   ],
-  "description": "",
+  "description": "Generic file based content management system",
   "scripts": {
     "build": "tsc",
     "clean": "rimraf node_modules dist .turbo",
     "dev": "tsc -w",
-    "lint": "eslint \"src/**/*.ts*\" --max-warnings 0",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "dependencies": {
     "@joshadamsaus/ui": "workspace:^",
@@ -27,22 +24,25 @@
     "zod": "^3.25.76"
   },
   "peerDependencies": {
+    "next": "^15.0.0 || ^16.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@joshadamsaus/typescript-config": "workspace:*",
     "@joshadamsaus/vitest-config": "workspace:*",
-    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.2",
-    "jsdom": "^30.1.3",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "^5.7.3",
-    "vite": "^8.3.4",
     "vitest": "^5.0.5"
   },
   "exports": {
