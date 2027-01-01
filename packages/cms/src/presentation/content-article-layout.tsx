@@ -1,7 +1,7 @@
 import type { Author, ContentDocument } from "../data/content-document";
 import { AvatarGroup } from "@joshadamsaus/ui/components/avatar-group";
 import { Spacer } from "@joshadamsaus/ui/components/spacer";
-import { SubTitleText, TitleText } from "@joshadamsaus/ui/components/text";
+import { SubTitleText, textVariants } from "@joshadamsaus/ui/components/text";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -55,7 +55,7 @@ function AuthorLinks({ author }: { author: Author }) {
   );
 }
 
-type LinkComponent = ElementType<
+export type LinkComponent = ElementType<
   ComponentPropsWithoutRef<"a"> & { href: string }
 >;
 
@@ -123,7 +123,7 @@ export function ContentArticleLayout({
       {displayHeader && (
         <header className="max-w-3xl py-6">
           {eyebrow && <p className="pb-2 text-sm text-[#00a3ff]">{eyebrow}</p>}
-          <TitleText>{meta.title}</TitleText>
+          <h1 className={textVariants({ variant: "title" })}>{meta.title}</h1>
           <Spacer size={12} />
           <SubTitleText>{meta.description}</SubTitleText>
           {authors.length > 0 && (
