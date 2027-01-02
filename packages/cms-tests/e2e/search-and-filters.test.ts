@@ -1,21 +1,32 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
+async function pickOption(page: Page, filter: string, option: string) {
+  await page.getByRole("button", { name: filter }).click();
+  await page.getByRole("menuitemcheckbox", { name: option }).click();
+  await page.keyboard.press("Escape");
+}
+
 test.describe("search", () => {
-  test("matches titles and descriptions, and can be cleared", async ({
-    page,
-  }) => {
+  test("matches titles and descriptions", async ({ page }) => {
     await page.goto("/blog");
-    const cards = page.getByRole("main").getByRole("link");
-    const search = page.getByRole("searchbox", { name: "Search posts" });
 
     // In one post's title and another's description.
-    await search.fill("ROCKET");
-    await expect(cards).toHaveText([
+    await page.getByRole("searchbox", { name: "Search posts" }).fill("ROCKET");
+
+    await expect(page.getByRole("main").getByRole("link")).toHaveText([
       /The rocket has landed/,
       /Hello from Acme/,
     ]);
+  });
 
-    await search.fill("submarine");
+  test("says when nothing matches, and can be cleared", async ({ page }) => {
+    await page.goto("/blog");
+    const cards = page.getByRole("main").getByRole("link");
+
+    await page
+      .getByRole("searchbox", { name: "Search posts" })
+      .fill("submarine");
     await expect(page.getByText("No results.")).toBeVisible();
     await expect(cards).toHaveCount(0);
 
@@ -52,16 +63,49 @@ test.describe("search", () => {
 });
 
 test.describe("filters", () => {
-  test("one filter and a search narrow the list together, and can be cleared", async ({
+  test("several options can be picked from one filter", async ({ page }) => {
+    await page.goto("/all");
+    // Not by role, as an open menu hides the rest of the page from screen readers.
+    const cards = page.locator("main a");
+
+    // Without pickOption, as the menu should stay open between picks.
+    await page.getByRole("button", { name: "Type" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Blog" }).click();
+    await expect(cards).toHaveCount(5);
+    await page.getByRole("menuitemcheckbox", { name: "Rocket docs" }).click();
+    await expect(cards).toHaveCount(7);
+    await page.getByRole("menuitemcheckbox", { name: "Blog" }).click();
+    await expect(cards).toHaveCount(2);
+  });
+
+  test("two filters narrow the list together, and can match nothing", async ({
+    page,
+  }) => {
+    await page.goto("/all");
+    const cards = page.getByRole("main").getByRole("link");
+
+    await pickOption(page, "Format", "MDX");
+    await expect(page).toHaveURL("/all?format=mdx");
+    await expect(cards).toHaveText([/Choosing a landing pad/]);
+
+    // None of the docs are .mdx files.
+    await pickOption(page, "Type", "Rocket docs");
+    const noResults = page.getByText("No results.");
+    await expect(noResults).toBeVisible();
+    await expect(cards).toHaveCount(0);
+
+    await noResults.getByRole("button", { name: "Clear filters" }).click();
+    await expect(cards).toHaveCount(7);
+  });
+
+  test("a filter and a search narrow the list together, and can be cleared", async ({
     page,
   }) => {
     await page.goto("/all");
     const cards = page.getByRole("main").getByRole("link");
     await expect(cards).toHaveCount(7);
 
-    await page.getByRole("button", { name: "Type" }).click();
-    await page.getByRole("menuitemcheckbox", { name: "Rocket docs" }).click();
-    await page.keyboard.press("Escape");
+    await pickOption(page, "Type", "Rocket docs");
     await expect(cards).toHaveCount(2);
     await expect(cards.filter({ hasText: "Start the engines" })).toBeVisible();
     await expect(cards.filter({ hasText: "Land safely" })).toBeVisible();
@@ -74,44 +118,6 @@ test.describe("filters", () => {
     await page.getByRole("button", { name: "Clear filters" }).click();
     await expect(cards).toHaveCount(7);
     await expect(page).toHaveURL("/all");
-  });
-
-  test("two filters narrow the list together, and can match nothing", async ({
-    page,
-  }) => {
-    await page.goto("/all");
-    const cards = page.getByRole("main").getByRole("link");
-
-    await page.getByRole("button", { name: "Format" }).click();
-    await page.getByRole("menuitemcheckbox", { name: "MDX" }).click();
-    await page.keyboard.press("Escape");
-    await expect(page).toHaveURL("/all?format=mdx");
-    await expect(cards).toHaveText([/Choosing a landing pad/]);
-
-    // None of the docs are .mdx files.
-    await page.getByRole("button", { name: "Type" }).click();
-    await page.getByRole("menuitemcheckbox", { name: "Rocket docs" }).click();
-    await page.keyboard.press("Escape");
-    const noResults = page.getByText("No results.");
-    await expect(noResults).toBeVisible();
-    await expect(cards).toHaveCount(0);
-
-    await noResults.getByRole("button", { name: "Clear filters" }).click();
-    await expect(cards).toHaveCount(7);
-  });
-
-  test("several options can be picked from one filter", async ({ page }) => {
-    await page.goto("/all");
-    // Not by role, as an open menu hides the rest of the page from screen readers.
-    const cards = page.locator("main a");
-
-    await page.getByRole("button", { name: "Type" }).click();
-    await page.getByRole("menuitemcheckbox", { name: "Blog" }).click();
-    await expect(cards).toHaveCount(5);
-    await page.getByRole("menuitemcheckbox", { name: "Rocket docs" }).click();
-    await expect(cards).toHaveCount(7);
-    await page.getByRole("menuitemcheckbox", { name: "Blog" }).click();
-    await expect(cards).toHaveCount(2);
   });
 
   test("can be shared, and are kept when going back", async ({ page }) => {

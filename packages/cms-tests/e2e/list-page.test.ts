@@ -1,88 +1,100 @@
 import { expect, test } from "./fixtures";
 
-// The search and filters are in filters.test.ts.
+// The search and filters are in search-and-filters.test.ts.
 
-test("shows every published post, newest first, and no drafts", async ({
-  page,
-}) => {
-  await page.goto("/blog");
-  await expect(page).toHaveURL("/blog");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog");
-  await expect(page.getByText("News from the Acme team.")).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link")).toHaveText([
-    /The rocket has landed/,
-    /Choosing a landing pad/,
-    /Everything markdown can do/,
-    /Tea on the launch pad/,
-    /Hello from Acme/,
-  ]);
+test.describe("metadata", () => {
+  test("tells search engines and link previews about the list", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+    const url = "https://acme.example/blog";
+
+    await expect(page).toHaveTitle("Blog · Acme");
+    for (const [selector, attribute, value] of [
+      ['link[rel="canonical"]', "href", url],
+      ['[name="description"]', "content", "News from the Acme team."],
+      ['[property="og:type"]', "content", "website"],
+      ['[property="og:site_name"]', "content", "Acme"],
+      ['[property="og:url"]', "content", url],
+      ['[property="og:title"]', "content", "Blog · Acme"],
+      ['[property="og:description"]', "content", "News from the Acme team."],
+    ] as const) {
+      await expect(page.locator(selector)).toHaveAttribute(attribute, value);
+    }
+  });
 });
 
-test("tells search engines and link previews about the list", async ({
-  page,
-}) => {
-  await page.goto("/blog");
-  const url = "https://acme.example/blog";
-
-  await expect(page).toHaveTitle("Blog · Acme");
-  for (const [selector, attribute, value] of [
-    ['link[rel="canonical"]', "href", url],
-    ['[name="description"]', "content", "News from the Acme team."],
-    ['[property="og:type"]', "content", "website"],
-    ['[property="og:site_name"]', "content", "Acme"],
-    ['[property="og:url"]', "content", url],
-    ['[property="og:title"]', "content", "Blog · Acme"],
-    ['[property="og:description"]', "content", "News from the Acme team."],
-  ] as const) {
-    await expect(page.locator(selector)).toHaveAttribute(attribute, value);
-  }
-});
-
-test("each card shows the post's details", async ({ page }) => {
-  await page.goto("/blog");
-  const card = page.getByRole("link", { name: "The rocket has landed" });
-  await expect(card.getByText("Blog", { exact: true })).toBeVisible();
-  await expect(card.getByText("20 Mar 2026")).toBeVisible();
-  await expect(
-    card.getByText("Our first trip came home in one piece."),
-  ).toBeVisible();
-  await expect(card.getByText("Sam Rivers, Alex Stone")).toBeVisible();
-});
-
-test("each card opens its own post", async ({ page }) => {
-  await page.goto("/blog");
-  for (const [title, url] of [
-    ["The rocket has landed", "/blog/newest"],
-    ["Choosing a landing pad", "/blog/middle"],
-    ["Everything markdown can do", "/blog/everything"],
-    ["Tea on the launch pad", "/blog/second-oldest"],
-    ["Hello from Acme", "/blog/oldest"],
-  ] as const) {
-    await page.getByRole("main").getByRole("link", { name: title }).click();
-    await expect(page).toHaveURL(url);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-    await page.goBack();
+test.describe("header", () => {
+  test("shows the collection's name and intro", async ({ page }) => {
+    await page.goto("/blog");
     await expect(page).toHaveURL("/blog");
-  }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog");
+    await expect(page.getByText("News from the Acme team.")).toBeVisible();
+  });
 });
 
-test("a nested collection uses its folder path and its own order", async ({
-  page,
-}) => {
-  await page.goto("/products/rocket/docs");
-  const cards = page.getByRole("main").getByRole("link");
-  await expect(cards).toHaveText([
-    /^Rocket docs.*Start the engines/,
-    /^Rocket docs.*Land safely/,
-  ]);
+test.describe("cards", () => {
+  test("show every published post, newest first, and no drafts", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+    await expect(page.getByRole("main").getByRole("link")).toHaveText([
+      /The rocket has landed/,
+      /Choosing a landing pad/,
+      /Everything markdown can do/,
+      /Tea on the launch pad/,
+      /Hello from Acme/,
+    ]);
+  });
 
-  await cards.first().click();
+  test("show the post's details", async ({ page }) => {
+    await page.goto("/blog");
+    const card = page.getByRole("link", { name: "The rocket has landed" });
+    await expect(card.getByText("Blog", { exact: true })).toBeVisible();
+    await expect(card.getByText("20 Mar 2026")).toBeVisible();
+    await expect(
+      card.getByText("Our first trip came home in one piece."),
+    ).toBeVisible();
+    await expect(card.getByText("Sam Rivers, Alex Stone")).toBeVisible();
+  });
 
-  await expect(page).toHaveURL("/products/rocket/docs/start");
-  await expect(page.getByText("Press the big button.")).toBeVisible();
+  test("each open their own post", async ({ page }) => {
+    await page.goto("/blog");
+    for (const [title, url] of [
+      ["The rocket has landed", "/blog/newest"],
+      ["Choosing a landing pad", "/blog/middle"],
+      ["Everything markdown can do", "/blog/everything"],
+      ["Tea on the launch pad", "/blog/second-oldest"],
+      ["Hello from Acme", "/blog/oldest"],
+    ] as const) {
+      await page.getByRole("main").getByRole("link", { name: title }).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await page.goBack();
+      await expect(page).toHaveURL("/blog");
+    }
+  });
 });
 
-test("a collection without posts says so", async ({ page }) => {
-  await page.goto("/empty");
-  await expect(page.getByText("Nothing here yet.")).toBeVisible();
+test.describe("other collections", () => {
+  test("a nested one uses its folder path and its own order", async ({
+    page,
+  }) => {
+    await page.goto("/products/rocket/docs");
+    const cards = page.getByRole("main").getByRole("link");
+    await expect(cards).toHaveText([
+      /^Rocket docs.*Start the engines/,
+      /^Rocket docs.*Land safely/,
+    ]);
+
+    await cards.first().click();
+
+    await expect(page).toHaveURL("/products/rocket/docs/start");
+    await expect(page.getByText("Press the big button.")).toBeVisible();
+  });
+
+  test("one without posts says so", async ({ page }) => {
+    await page.goto("/empty");
+    await expect(page.getByText("Nothing here yet.")).toBeVisible();
+  });
 });
