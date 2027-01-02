@@ -93,18 +93,39 @@ test.describe("cards", () => {
   });
 });
 
+test.describe("changelog", () => {
+  test("shows each release's version, date and details, and opens it", async ({
+    page,
+  }) => {
+    await page.goto("/releases");
+    const rows = page.getByRole("main").getByRole("link");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toHaveText(
+      /^1\.2\.0.*20 Mar 2026.*The rocket has landed.*Our first trip came home/,
+    );
+    await expect(rows.last()).toHaveText(
+      /^1\.0\.0.*5 Jan 2026.*Hello from Acme.*Who we are/,
+    );
+
+    await rows.first().click();
+
+    await expect(page).toHaveURL("/blog/newest");
+  });
+});
+
 test.describe("other collections", () => {
+  // Shown as rows.
   test("a nested one uses its folder path and its own order", async ({
     page,
   }) => {
     await page.goto("/products/rocket/docs");
-    const cards = page.getByRole("main").getByRole("link");
-    await expect(cards).toHaveText([
-      /^Rocket docs.*Start the engines/,
-      /^Rocket docs.*Land safely/,
+    const rows = page.getByRole("main").getByRole("link");
+    await expect(rows).toHaveText([
+      /^Start the engines.*The first step\./,
+      /^Land safely.*The last step\./,
     ]);
 
-    await cards.first().click();
+    await rows.first().click();
 
     await expect(page).toHaveURL("/products/rocket/docs/start");
     await expect(page.getByText("Press the big button.")).toBeVisible();

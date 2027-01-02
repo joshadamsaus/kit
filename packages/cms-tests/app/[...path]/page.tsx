@@ -8,7 +8,9 @@ import {
   isCollection,
 } from "@/cms";
 import { ContentEntryPage } from "@joshadamsaus/cms/presentation/content-entry-page";
+import { ContentFeed } from "@joshadamsaus/cms/presentation/content-feed";
 import { ContentListPage } from "@joshadamsaus/cms/presentation/content-list-page";
+import { ContentRowList } from "@joshadamsaus/cms/presentation/content-row-list";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -30,15 +32,26 @@ export default async function ContentPage({ params }: PageProps<"/[...path]">) {
   const { path } = await params;
   const name = path.join("/");
 
+  if (name === "products/rocket/docs") {
+    return (
+      <main>
+        <ContentListPage {...collections[name]} width="narrow">
+          <ContentRowList documents={await cms.listByCollection(name)} />
+        </ContentListPage>
+      </main>
+    );
+  }
+
   if (isCollection(name)) {
     return (
       <main>
-        <ContentListPage
-          {...collections[name]}
-          documents={await cms.listByCollection(name)}
-          collections={collections}
-          authors={authors}
-        />
+        <ContentListPage {...collections[name]}>
+          <ContentFeed
+            documents={await cms.listByCollection(name)}
+            collections={collections}
+            authors={authors}
+          />
+        </ContentListPage>
       </main>
     );
   }

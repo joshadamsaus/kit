@@ -58,6 +58,12 @@ test.describe("search", () => {
     await expect(page).toHaveURL("/blog?q=tea");
     await expect(cards).toHaveText([/Tea on the launch pad/]);
   });
+
+  test("keeps the rest of the address", async ({ page }) => {
+    await page.goto("/blog?utm_source=newsletter");
+    await page.getByRole("searchbox", { name: "Search" }).fill("tea");
+    await expect(page).toHaveURL("/blog?utm_source=newsletter&q=tea");
+  });
 });
 
 test.describe("filters", () => {
