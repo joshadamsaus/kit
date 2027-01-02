@@ -1,15 +1,9 @@
 import type { ReactNode } from "react";
 import type { CollectionsConfig } from "../data/collection-config";
 import type { Author, ContentDocument } from "../data/content-document";
-import {
-  contentPath,
-  getAuthors,
-  relatedDocuments,
-} from "../domain/content-views";
-import {
-  ContentArticleLayout,
-  type LinkComponent,
-} from "./content-article-layout";
+import { contentPath, relatedDocuments } from "../domain/content-views";
+import { ContentArticleHeader } from "./content-article-header";
+import { ContentArticleLayout } from "./content-article-layout";
 import { ContentCard, ContentCardGrid } from "./content-card";
 
 // One entry's page, e.g. /blog/hello-world: the article, then links to other entries.
@@ -19,7 +13,6 @@ export function ContentEntryPage({
   documents,
   collections,
   authors,
-  linkComponent,
 }: {
   document: ContentDocument;
   // The entry's compiled markdown.
@@ -29,9 +22,7 @@ export function ContentEntryPage({
   // For the labels in the breadcrumb and on each card.
   collections: CollectionsConfig;
   authors: Record<string, Author>;
-  linkComponent?: LinkComponent;
 }) {
-  const path = contentPath(document);
   // Crawlers find pages by following links, and readers stay longer.
   const related = relatedDocuments(document, documents);
 
@@ -39,19 +30,15 @@ export function ContentEntryPage({
     <>
       <ContentArticleLayout
         document={document}
+        header={
+          <ContentArticleHeader
+            document={document}
+            collections={collections}
+            authors={authors}
+          />
+        }
         body={body}
-        authors={getAuthors(document, authors)}
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          {
-            label:
-              collections[document.collection]?.label ?? document.collection,
-            href: `/${document.collection}`,
-          },
-          { label: document.meta.title, href: path },
-        ]}
-        markdownUrl={`${path}.md`}
-        linkComponent={linkComponent}
+        markdownUrl={`${contentPath(document)}.md`}
       />
       {related.length > 0 && (
         <section
@@ -66,7 +53,6 @@ export function ContentEntryPage({
                 document={entry}
                 collections={collections}
                 authors={authors}
-                linkComponent={linkComponent}
               />
             ))}
           </ContentCardGrid>

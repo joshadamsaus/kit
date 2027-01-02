@@ -27,8 +27,7 @@ export type ContentFeedItem = {
   searchText: string;
   // The entry's value for each filter, e.g. { type: "docs" }.
   filterValues: Record<string, string>;
-  // Rendered on the server, so only the card's text is sent to the browser, and the
-  // site's own link component can be used in it.
+  // Rendered on the server, so the card's own code isn't sent to the browser.
   card: ReactNode;
 };
 
@@ -140,11 +139,11 @@ function ContentFeedView({
   const hasFilters = filters.length > 0;
 
   const visible = items.filter(({ searchText, filterValues }) => {
-    const matchall = filters.every(({ param }) => {
+    const matchesFilters = filters.every(({ param }) => {
       const values = selected[param] ?? [];
       return values.length === 0 || values.includes(filterValues[param]!);
     });
-    return matchall && searchText.toLowerCase().includes(q);
+    return matchesFilters && searchText.toLowerCase().includes(q);
   });
 
   return (
@@ -171,7 +170,7 @@ function ContentFeedView({
           readOnly={isFallback}
           onChange={(event) => set({ query: event.target.value })}
           placeholder="Search"
-          aria-label="Search posts"
+          aria-label="Search"
           className="sm:w-84"
         />
         {hasFilters && (

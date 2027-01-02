@@ -1,25 +1,7 @@
+import type { Metadata } from "next";
 import type { CollectionsConfig } from "../data/collection-config";
 import type { ContentDocument } from "../data/content-document";
-import { contentPath } from "../domain/content-views";
-
-// The subset of Next's Metadata that this file produces.
-export type PageMetadata = {
-  title?: string;
-  description?: string;
-  alternates?: {
-    canonical: string;
-    types?: Record<string, string>;
-  };
-  openGraph?: {
-    siteName: string;
-    url: string;
-    title: string;
-    description: string;
-  } & (
-    | { type: "website" }
-    | { type: "article"; publishedTime: string; modifiedTime: string }
-  );
-};
+import { collectionLabel, contentPath } from "../domain/content-views";
 
 export function createContentMetadata({
   site,
@@ -30,14 +12,14 @@ export function createContentMetadata({
 }) {
   // "Title · Collection label · Site", e.g. "Hello world · Blog · Josh Adams".
   function pageTitle({ meta, collection }: ContentDocument): string {
-    const label = collections[collection]?.label;
-    return [meta.title, label, site.name].filter(Boolean).join(" · ");
+    const label = collectionLabel(collection, collections);
+    return [meta.title, label, site.name].join(" · ");
   }
 
   // The page that lists a collection's entries. Its title is "Collection label · Site".
-  function collectionMetadata(collection: string): PageMetadata {
-    const { label, intro } = collections[collection] ?? {};
-    const title = `${label} · ${site.name}`;
+  function collectionMetadata(collection: string): Metadata {
+    const title = `${collectionLabel(collection, collections)} · ${site.name}`;
+    const intro = collections[collection]?.intro;
     const url = `/${collection}`;
 
     return {
@@ -56,7 +38,7 @@ export function createContentMetadata({
   }
 
   // Title, description, canonical URL and markdown alternate for a content entry page.
-  function contentMetadata(document: ContentDocument | null): PageMetadata {
+  function contentMetadata(document: ContentDocument | null): Metadata {
     if (!document) return {};
 
     const { meta } = document;

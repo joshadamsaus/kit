@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import type { CollectionsConfig } from "../data/collection-config";
 import type { Author, ContentDocument } from "../data/content-document";
 import { contentPath } from "../domain/content-views";
-import type { LinkComponent } from "./content-article-layout";
 import { ContentCard } from "./content-card";
 import {
   ContentFeed,
@@ -19,7 +18,6 @@ export function ContentListPage({
   collections,
   authors,
   filters = [],
-  linkComponent,
 }: {
   label: string;
   intro: string;
@@ -31,7 +29,6 @@ export function ContentListPage({
   filters?: (ContentFilter & {
     getValue: (document: ContentDocument) => string;
   })[];
-  linkComponent?: LinkComponent;
 }) {
   const feed = {
     items: documents.map((document) => ({
@@ -45,7 +42,6 @@ export function ContentListPage({
           document={document}
           collections={collections}
           authors={authors}
-          linkComponent={linkComponent}
         />
       ),
     })),

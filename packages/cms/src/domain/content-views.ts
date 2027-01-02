@@ -1,3 +1,4 @@
+import type { CollectionsConfig } from "../data/collection-config";
 import type {
   Author,
   ContentDocument,
@@ -6,7 +7,7 @@ import type {
 import GithubSlugger from "github-slugger";
 
 // Views (projections) of a content document: its URL, display dates, reading time,
-// table of contents, authors and the plain markdown copy.
+// table of contents, collection label, authors and the plain markdown copy.
 
 const WORDS_PER_MINUTE = 230;
 const FENCE = /^\s*(```|~~~)/;
@@ -143,6 +144,14 @@ export function tableOfContents({
     if (component[index]) return [];
     return depth === 2 || depth === 3 ? [{ id, text, depth }] : [];
   });
+}
+
+// A collection's label, e.g. "Blog". One that isn't in `collections` is shown by its folder name.
+export function collectionLabel(
+  collection: string,
+  collections: CollectionsConfig,
+): string {
+  return collections[collection]?.label ?? collection;
 }
 
 // Turns the author ids in the frontmatter, e.g. ["josh"], into the names and links to show.
