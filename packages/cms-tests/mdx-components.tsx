@@ -1,4 +1,5 @@
 import { createMarkdownComponents } from "@joshadamsaus/ui/blocks/markdown/markdown-components";
+import { Mermaid } from "@joshadamsaus/ui/components/mermaid";
 import type { MDXComponents } from "mdx/types";
 import type { ReactNode } from "react";
 
@@ -8,7 +9,10 @@ function Callout({ children }: { children: ReactNode }) {
 }
 
 const components = {
-  ...(createMarkdownComponents({ codeBlockTheme: "dark" }) as MDXComponents),
+  ...(createMarkdownComponents({
+    codeBlockTheme: "dark",
+    codeBlocks: { mermaid: Mermaid },
+  }) as MDXComponents),
   Callout,
 } satisfies MDXComponents;
 

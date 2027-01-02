@@ -37,6 +37,7 @@ export default async function ContentPage({ params }: PageProps<"/[...path]">) {
         <ContentListPage
           {...collections[name]}
           documents={await cms.listByCollection(name)}
+          collections={collections}
           authors={authors}
           linkComponent={Link}
         />
@@ -58,8 +59,8 @@ export default async function ContentPage({ params }: PageProps<"/[...path]">) {
       <ContentEntryPage
         document={document}
         body={<Body />}
-        label={collections[collection].label}
         documents={await cms.list()}
+        collections={collections}
         authors={authors}
         linkComponent={Link}
       />

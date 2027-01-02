@@ -10,6 +10,17 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@joshadamsaus/cms", "@joshadamsaus/ui"],
   cacheComponents: true,
   partialPrefetching: true,
+  // Each entry's plain markdown copy, at its URL plus `.md`.
+  async rewrites() {
+    return {
+      // Before the pages, or app/[...path] would match first.
+      beforeFiles: [
+        { source: "/:path*/:slug.md", destination: "/md/:path*/:slug" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   turbopack: {
     // The kit's root, where the packages are linked from.
     root: path.join(import.meta.dirname, "../.."),

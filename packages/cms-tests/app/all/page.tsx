@@ -11,6 +11,7 @@ export default async function AllPage() {
         label="Everything"
         intro="All of Acme's posts and docs."
         documents={await cms.list()}
+        collections={collections}
         authors={authors}
         filters={[
           {

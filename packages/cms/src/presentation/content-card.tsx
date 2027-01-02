@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@joshadamsaus/ui/components/ui/card";
 import type { ReactNode } from "react";
+import type { CollectionsConfig } from "../data/collection-config";
 import type { Author, ContentDocument } from "../data/content-document";
 import { contentPath, formatDate, getAuthors } from "../domain/content-views";
 import type { LinkComponent } from "./content-article-layout";
@@ -15,10 +16,12 @@ import type { LinkComponent } from "./content-article-layout";
 // One entry as a card, used by the list page and "More to read".
 export function ContentCard({
   document,
+  collections,
   authors,
   linkComponent: Link = "a",
 }: {
   document: ContentDocument;
+  collections: CollectionsConfig;
   authors: Record<string, Author>;
   linkComponent?: LinkComponent;
 }) {
@@ -30,7 +33,9 @@ export function ContentCard({
       <Card className="h-full transition-colors hover:bg-accent">
         <CardHeader className="gap-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant="outline">{document.collection}</Badge>
+            <Badge variant="outline">
+              {collections[document.collection]?.label ?? document.collection}
+            </Badge>
             <time
               dateTime={meta.createdAt}
               className="text-xs text-muted-foreground"

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { CollectionsConfig } from "../data/collection-config";
 import type { Author, ContentDocument } from "../data/content-document";
 import {
   contentPath,
@@ -15,18 +16,18 @@ import { ContentCard, ContentCardGrid } from "./content-card";
 export function ContentEntryPage({
   document,
   body,
-  label,
   documents,
+  collections,
   authors,
   linkComponent,
 }: {
   document: ContentDocument;
   // The entry's compiled markdown.
   body: ReactNode;
-  // The collection's label, for the breadcrumb.
-  label: string;
   // Every entry on the site, to choose "More to read" from.
   documents: ContentDocument[];
+  // For the labels in the breadcrumb and on each card.
+  collections: CollectionsConfig;
   authors: Record<string, Author>;
   linkComponent?: LinkComponent;
 }) {
@@ -42,7 +43,11 @@ export function ContentEntryPage({
         authors={getAuthors(document, authors)}
         breadcrumbs={[
           { label: "Home", href: "/" },
-          { label, href: `/${document.collection}` },
+          {
+            label:
+              collections[document.collection]?.label ?? document.collection,
+            href: `/${document.collection}`,
+          },
           { label: document.meta.title, href: path },
         ]}
         markdownUrl={`${path}.md`}
@@ -59,6 +64,7 @@ export function ContentEntryPage({
               <ContentCard
                 key={contentPath(entry)}
                 document={entry}
+                collections={collections}
                 authors={authors}
                 linkComponent={linkComponent}
               />

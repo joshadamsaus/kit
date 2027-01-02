@@ -24,6 +24,21 @@ test("a long line of code can be read to its end", async ({ page }) => {
   });
 });
 
+test("the sidebar's details and copy button show, without the contents", async ({
+  page,
+}) => {
+  await page.goto("/blog/everything");
+  await expect(page.locator("dl")).toHaveText(
+    "Published1 Feb 2026Reading time1 min read",
+  );
+  await expect(page.locator("dl")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy page" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "More copy options" }),
+  ).toBeVisible();
+  await expect(page.getByText("On this page")).toBeHidden();
+});
+
 test("a visitor can search and open a post", async ({ page }) => {
   await page.goto("/blog");
   await page.getByRole("searchbox", { name: "Search posts" }).fill("tea");

@@ -1,5 +1,6 @@
 import { SubTitleText, textVariants } from "@joshadamsaus/ui/components/text";
 import { Suspense } from "react";
+import type { CollectionsConfig } from "../data/collection-config";
 import type { Author, ContentDocument } from "../data/content-document";
 import { contentPath } from "../domain/content-views";
 import type { LinkComponent } from "./content-article-layout";
@@ -15,6 +16,7 @@ export function ContentListPage({
   label,
   intro,
   documents,
+  collections,
   authors,
   filters = [],
   linkComponent,
@@ -22,6 +24,8 @@ export function ContentListPage({
   label: string;
   intro: string;
   documents: ContentDocument[];
+  // For the label on each card.
+  collections: CollectionsConfig;
   authors: Record<string, Author>;
   // Dropdowns beside the search. getValue returns which option an entry belongs to.
   filters?: (ContentFilter & {
@@ -39,6 +43,7 @@ export function ContentListPage({
       card: (
         <ContentCard
           document={document}
+          collections={collections}
           authors={authors}
           linkComponent={linkComponent}
         />

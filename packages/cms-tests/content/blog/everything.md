@@ -12,7 +12,15 @@ related: []
 
 ## Words
 
-Some of this is **very important**, and some links to the [flight manual](https://manual.example/flight).
+Some of this is **very important**, some is _urgent_, some is ~~wrong~~ and some is `typed`. It links to the [flight manual](https://manual.example/flight), and has a footnote.[^1]
+
+[^1]: It was a cold morning.
+
+### Smaller words
+
+A section inside a section.
+
+---
 
 ## Lists
 
@@ -21,6 +29,9 @@ Some of this is **very important**, and some links to the [flight manual](https:
 
 1. Count down
 2. Lift off
+
+- [x] Pack the fuel
+- [ ] Pack the snacks
 
 ## Table
 
@@ -31,6 +42,10 @@ Some of this is **very important**, and some links to the [flight manual](https:
 ## Quote
 
 > That's one small step.
+
+## Picture
+
+![A small orange rocket](/rocket.svg)
 
 ## Code
 
@@ -43,6 +58,13 @@ launch --from Perth --to "The Sea of Tranquility" --crew Sam,Alex --fuel "lemon 
 $$
 E = mc^2
 $$
+
+## Diagram
+
+```mermaid
+flowchart LR
+  Launch --> Land
+```
 
 ## The end
 
