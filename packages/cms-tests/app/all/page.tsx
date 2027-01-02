@@ -1,6 +1,5 @@
 import { authors, cms, collections } from "@/cms";
 import { ContentListPage } from "@joshadamsaus/cms/presentation/content-list-page";
-import Link from "next/link";
 
 // Every collection on one page, with filters.
 export default async function AllPage() {
@@ -33,7 +32,6 @@ export default async function AllPage() {
             getValue: ({ extension }) => extension,
           },
         ]}
-        linkComponent={Link}
       />
     </main>
   );

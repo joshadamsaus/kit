@@ -41,7 +41,7 @@ test("the sidebar's details and copy button show, without the contents", async (
 
 test("a visitor can search and open a post", async ({ page }) => {
   await page.goto("/blog");
-  await page.getByRole("searchbox", { name: "Search posts" }).fill("tea");
+  await page.getByRole("searchbox", { name: "Search" }).fill("tea");
   await page.getByRole("link", { name: "Tea on the launch pad" }).tap();
   await expect(page.getByText("Earl Grey.")).toBeVisible();
 });

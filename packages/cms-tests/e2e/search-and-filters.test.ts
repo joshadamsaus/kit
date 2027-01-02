@@ -12,7 +12,7 @@ test.describe("search", () => {
     await page.goto("/blog");
 
     // In one post's title and another's description.
-    await page.getByRole("searchbox", { name: "Search posts" }).fill("ROCKET");
+    await page.getByRole("searchbox", { name: "Search" }).fill("ROCKET");
 
     await expect(page.getByRole("main").getByRole("link")).toHaveText([
       /The rocket has landed/,
@@ -24,9 +24,7 @@ test.describe("search", () => {
     await page.goto("/blog");
     const cards = page.getByRole("main").getByRole("link");
 
-    await page
-      .getByRole("searchbox", { name: "Search posts" })
-      .fill("submarine");
+    await page.getByRole("searchbox", { name: "Search" }).fill("submarine");
     await expect(page.getByText("No results.")).toBeVisible();
     await expect(cards).toHaveCount(0);
 
@@ -37,7 +35,7 @@ test.describe("search", () => {
 
   test("can be corrected in the middle", async ({ page }) => {
     await page.goto("/blog");
-    const search = page.getByRole("searchbox", { name: "Search posts" });
+    const search = page.getByRole("searchbox", { name: "Search" });
     await search.fill("rot");
     await expect(page).toHaveURL("/blog?q=rot");
     await search.press("ArrowLeft");
@@ -110,9 +108,7 @@ test.describe("filters", () => {
     await expect(cards.filter({ hasText: "Start the engines" })).toBeVisible();
     await expect(cards.filter({ hasText: "Land safely" })).toBeVisible();
 
-    await page
-      .getByRole("searchbox", { name: "Search posts" })
-      .fill("last step");
+    await page.getByRole("searchbox", { name: "Search" }).fill("last step");
     await expect(cards).toHaveText([/Land safely/]);
 
     await page.getByRole("button", { name: "Clear filters" }).click();

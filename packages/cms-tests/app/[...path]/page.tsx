@@ -10,7 +10,6 @@ import {
 import { ContentEntryPage } from "@joshadamsaus/cms/presentation/content-entry-page";
 import { ContentListPage } from "@joshadamsaus/cms/presentation/content-list-page";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 // Everything on the page depends on the path, so there's no shared part to show before it loads.
@@ -39,7 +38,6 @@ export default async function ContentPage({ params }: PageProps<"/[...path]">) {
           documents={await cms.listByCollection(name)}
           collections={collections}
           authors={authors}
-          linkComponent={Link}
         />
       </main>
     );
@@ -62,7 +60,6 @@ export default async function ContentPage({ params }: PageProps<"/[...path]">) {
         documents={await cms.list()}
         collections={collections}
         authors={authors}
-        linkComponent={Link}
       />
     </main>
   );

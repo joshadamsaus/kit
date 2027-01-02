@@ -74,6 +74,23 @@ test.describe("cards", () => {
       await expect(page).toHaveURL("/blog");
     }
   });
+
+  test("open without reloading the page", async ({ page }) => {
+    await page.goto("/blog");
+    // A reload would lose this.
+    await page.evaluate(() => {
+      document.body.dataset.kept = "yes";
+    });
+    // Searching only works once React has loaded. Before that, every link reloads the page.
+    await page.getByRole("searchbox", { name: "Search" }).fill("tea");
+    const cards = page.getByRole("main").getByRole("link");
+    await expect(cards).toHaveText([/Tea on the launch pad/]);
+
+    await cards.click();
+
+    await expect(page).toHaveURL("/blog/second-oldest");
+    await expect(page.locator("body")).toHaveAttribute("data-kept", "yes");
+  });
 });
 
 test.describe("other collections", () => {
